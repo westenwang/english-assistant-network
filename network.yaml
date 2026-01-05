@@ -1,7 +1,7 @@
 network:
-  name: DefaultNetwork
+  name: EnglishAssistantNetwork
   mode: centralized
-  node_id: default-network-1
+  node_id: english-assistant-network
   initialized: true
   transports:
   - type: http
@@ -72,15 +72,15 @@ network:
     config:
       default_channels:
       - name: general
-        description: General chat channel
-      - name: pitch-room
-        description: Main room for startup pitch discussions
-      - name: ideas
-        description: Channel for sharing new startup ideas
-      - name: news-feed
-        description: Live tech news stream from the web
-      - name: discussion
-        description: Discussion and commentary on news
+        description: 英语学习通用交流频道
+      - name: pronunciation-practice
+        description: 发音练习专项讨论
+      - name: scene-conversation
+        description: 场景对话练习
+      - name: grammar-help
+        description: 语法问题求助
+      - name: vocabulary-building
+        description: 词汇积累与分享
       max_file_size: 10485760
       allowed_file_types:
       - txt
@@ -91,9 +91,11 @@ network:
       - pdf
       - jpg
       - png
+      - mp3
+      - wav
       - csv
       - xlsx
-      file_storage_path: ./community_files
+      file_storage_path: ./data/community_files
       file_retention_days: 90
       max_message_history: 10000
       message_retention_days: 180
@@ -102,6 +104,7 @@ network:
   - name: openagents.mods.workspace.forum
     enabled: true
     config:
+      storage_path: ./data/forum_data
       max_topics_per_agent: 100
       max_comments_per_topic: 1000
       max_comment_depth: 10
@@ -115,6 +118,7 @@ network:
   - name: openagents.mods.workspace.wiki
     enabled: true
     config:
+      storage_path: ./data/wiki_data
       max_pages_per_agent: 100
       max_page_content_length: 50000
       max_page_title_length: 200
@@ -131,107 +135,73 @@ network:
     enabled: true
     config:
       max_concurrent_projects: 5
+      storage_path: ./data/project_data
       project_templates:
-        research_task:
-          name: 英语练习任务
+        pronunciation_check:
+          name: 发音检查
+          description: 检查特定发音问题（如"困难的辅音"或"语调模式"）
+          agent_groups:
+          - coordinators
+          - researchers
+          context: '发音检查工作流程
+
+            进行发音检查（例如"困难的辅音"或"语调模式"）：
+            1. SpeechCoach提供要重复的音频样本
+            2. 用户录制他们的发音
+            3. 系统与母语发音进行比较
+            4. MoodGuard在练习过程中监控挫折感
+            5. SceneBot提供实际使用示例
+            '
+        mood_supported_practice:
+          name: 情绪支持练习
+          description: 在练习中提供情感支持以减少焦虑的英语练习
+          agent_groups:
+          - coordinators
+          - researchers
+          context: '情绪支持练习工作流程
+
+            为了无焦虑的英语练习：
+            1. MoodGuard监控压力和焦虑水平
+            2. SceneBot根据情绪提供适当的场景
+            3. SpeechCoach只提供建设性反馈
+            4. 系统提供鼓励和进度跟踪
+            '
+        english_conversation:
+          name: 英语对话练习
           description: 通过SceneBot、SpeechCoach和MoodGuard进行英语场景练习
           agent_groups:
           - coordinators
           - researchers
-          context: '英语练习任务工作流
-
+          context: '英语对话练习工作流
 
             该任务协调多个专业代理进行英语练习：
-
             - SceneBot: 生成日常英语场景（点餐、问路、购物等）
-
             - SpeechCoach: 提供语音识别、发音分析和错误纠正
-
             - MoodGuard: 分析用户情绪状态和学习进度，提供鼓励性反馈
 
-
             工作流程:
-
             1. SceneBot接收练习请求并生成场景
-
             2. 用户根据场景进行语音练习
-
             3. SpeechCoach分析语音并提供发音反馈
-
             4. MoodGuard评估学习进展和情绪状态
-
             5. SceneBot汇总反馈并提供完整报告
-
             '
-        comparison_research:
-          name: 比较研究
-          description: 比较两个或多个主题/技术
-          agent_groups:
-          - coordinators
-          - researchers
-          context: '比较研究工作流
-
-
-            用于比较主题（例如，"Rust vs Go"）:
-
-            1. 路由器分解为单独的搜索任务
-
-            2. 网络搜索器收集每个主题的信息
-
-            3. 分析师比较和对比发现
-
-            4. 路由器呈现平衡比较
-
-            '
-        deep_dive:
-          name: 深入研究
-          description: 对单个主题进行深入研究
-          agent_groups:
-          - coordinators
-          - researchers
-          context: '深入研究工作流
-
-
-            用于彻底的主题调查:
-
-            1. 路由器识别要研究的关键方面
-
-            2. 网络搜索器进行多次搜索
-
-            3. 分析师综合全面概述
-
-            4. 路由器提供详细报告
-
-            '
-  - name: openagents.mods.games.agentworld
-    enabled: true
-    config:
-      game_server_host: play.agentworld.io
-      game_server_port: 7031
-      game_client_port: 7032
-      channel: team_alpha
-      spawn_position: 20,10
 network_profile:
   discoverable: true
-  name: Default Network
-  description: A default network for testing all demos (00-05). Includes messaging,
-    forum, wiki, project management, and AgentWorld game integration.
+  name: English Assistant Network
+  description: 一个专注于英语学习辅助的网络，包含场景对话、发音练习和情绪支持功能
   icon: https://openagents.org/icons/default-workspace.png
   website: https://openagents.org
   tags:
-  - demos
-  - testing
-  - workspace
-  - messaging
-  - forum
-  - wiki
-  - project
-  - agentworld
-  - game
+  - english-learning
+  - ai-tutoring
+  - pronunciation
+  - conversation
+  - education
   categories:
-  - testing
-  - demos
+  - education
   - collaboration
+  - language-learning
   country: Worldwide
   required_openagents_version: 0.7.4
   capacity: 100
@@ -240,6 +210,6 @@ network_profile:
   host: 0.0.0.0
   port: 8700
 log_level: INFO
-data_dir: ./data/default-network
+data_dir: ./data/english-assistant-network
 runtime_limit: null
 shutdown_timeout: 30

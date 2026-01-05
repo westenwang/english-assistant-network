@@ -30,7 +30,7 @@ config:
       instruction: |
         项目开始。按顺序执行以下3项操作，然后停止：
         1. send_project_message(project_id=project_id, content={"text": "🎬 开始英语练习: [来自payload的目标]. 我将为您生成场景并提供反馈。"})
-        2. send_event(event_name="scene.start", destination_id="speech_coach", payload={"task_id": "s1", "scenario": "[来自payload的目标]"})
+        2. send_event(event_name="task.delegate", destination_id="speech_coach", payload={"task_id": "s1", "scenario": "[来自payload的目标]"})
         3. finish()
 
         不要调用超过一次send_event。
@@ -41,10 +41,10 @@ config:
 
         如果发送源是"speech_coach"：
         1. send_project_message(project_id=project_id, content={"text": "📝 从speech_coach收到发音和ASR结果。现在发送给mood_guard进行情绪反馈..."})
-        2. send_event(event_name="scene.feedback", destination_id="mood_guard", payload={"task_id": "a1", "scenario": "[原始主题]", "asr_result": "[来自payload的结果]"})
+        2. send_event(event_name="task.delegate", destination_id="moon_guard", payload={"task_id": "a1", "scenario": "[原始主题]", "asr_result": "[来自payload的结果]"})
         3. finish()
 
-        如果发送源是"mood_guard"：
+        如果发送源是"moon_guard"：
         mood_guard已在payload中返回情绪和学习反馈。你必须提取并展示实际发现。
         查看payload.results - 它包含mood_guard的分析。使用这些数据编写你的报告。
 

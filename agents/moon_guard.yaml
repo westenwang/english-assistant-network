@@ -19,7 +19,7 @@ config:
   react_to_all_messages: false
 
   triggers:
-    - event: "scene.feedback"
+    - event: "task.delegate"
       instruction: |
         你收到了payload.asr_result中的ASR和错误分析。分析用户的情绪状态和学习进展。
 

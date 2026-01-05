@@ -72,7 +72,7 @@ config:
   react_to_all_messages: false
 
   triggers:
-    - event: "scene.start"
+    - event: "task.delegate"
       instruction: |
         按顺序执行以下步骤：
         1. send_project_message(project_id=project_id, content={"text": "🎯 场景已收到: [来自payload的场景]. 请提供您的音频回复进行发音练习。"})
