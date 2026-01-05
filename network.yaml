@@ -133,76 +133,74 @@ network:
       max_concurrent_projects: 5
       project_templates:
         research_task:
-          name: Research Task
-          description: Structured research with web search and analysis
+          name: 英语练习任务
+          description: 通过SceneBot、SpeechCoach和MoodGuard进行英语场景练习
           agent_groups:
           - coordinators
           - researchers
-          context: 'Research Task Workflow
+          context: '英语练习任务工作流
 
 
-            This project coordinates research between specialized agents:
+            该任务协调多个专业代理进行英语练习：
 
-            - Router: Receives requests, delegates tasks, compiles results
+            - SceneBot: 生成日常英语场景（点餐、问路、购物等）
 
-            - Web-Searcher: Finds information from the web
+            - SpeechCoach: 提供语音识别、发音分析和错误纠正
 
-            - Analyst: Analyzes and synthesizes findings
+            - MoodGuard: 分析用户情绪状态和学习进度，提供鼓励性反馈
 
 
-            Workflow:
+            工作流程:
 
-            1. Router receives research request
+            1. SceneBot接收练习请求并生成场景
 
-            2. Router delegates search tasks to web-searcher
+            2. 用户根据场景进行语音练习
 
-            3. Web-searcher returns findings
+            3. SpeechCoach分析语音并提供发音反馈
 
-            4. Router delegates analysis to analyst
+            4. MoodGuard评估学习进展和情绪状态
 
-            5. Analyst synthesizes and draws conclusions
-
-            6. Router compiles final report for user
+            5. SceneBot汇总反馈并提供完整报告
 
             '
         comparison_research:
-          name: Comparison Research
-          description: Compare two or more topics/technologies
+          name: 比较研究
+          description: 比较两个或多个主题/技术
           agent_groups:
           - coordinators
           - researchers
-          context: 'Comparison Research Workflow
+          context: '比较研究工作流
 
 
-            For comparing topics (e.g., "Rust vs Go"):
+            用于比较主题（例如，"Rust vs Go"）:
 
-            1. Router breaks into separate search tasks
+            1. 路由器分解为单独的搜索任务
 
-            2. Web-searcher gathers info on each topic
+            2. 网络搜索器收集每个主题的信息
 
-            3. Analyst compares and contrasts findings
+            3. 分析师比较和对比发现
 
-            4. Router presents balanced comparison
+            4. 路由器呈现平衡比较
 
             '
         deep_dive:
-          name: Deep Dive Research
-          description: In-depth research on a single topic
+          name: 深入研究
+          description: 对单个主题进行深入研究
           agent_groups:
           - coordinators
           - researchers
-          context: 'Deep Dive Research Workflow
+          context: '深入研究工作流
 
 
-            For thorough topic investigation:
+            用于彻底的主题调查:
 
-            1. Router identifies key aspects to research
+            1. 路由器识别要研究的关键方面
 
-            2. Web-searcher conducts multiple searches
+            2. 网络搜索器进行多次搜索
 
-            3. Analyst synthesizes comprehensive overview
+            3. 分析师综合全面概述
 
-            4. Router delivers detailed report
+            4. 路由器提供详细报告
 
             '
   - name: openagents.mods.games.agentworld
