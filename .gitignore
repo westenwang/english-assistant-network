@@ -1,0 +1,36 @@
+# Python generated files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# OpenAgents specific
+.mods/
+mods/openagents.mods.workspace.messaging/message_history.json
+mods/openagents.mods.workspace.messaging/message_dump_*.json
+
+# Environment variables
+.env
+
+# Local config
+config/agent_env/_global.json
+
+# Logs
+*.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

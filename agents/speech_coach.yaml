@@ -1,0 +1,110 @@
+# Speech Coach Agent - Pronunciation and ASR Specialist
+# Provides ASR, pronunciation analysis and error correction
+
+type: "openagents.agents.collaborator_agent.CollaboratorAgent"
+agent_id: "speech_coach"
+
+config:
+  model_name: "auto"
+
+  # CRITICAL: Limit tool calls to prevent duplicates
+  max_iterations: 5
+
+  # Custom tools for speech processing
+  tools:
+    - name: "transcribe_audio"
+      description: "Transcribe audio from a URL to text using Whisper API."
+      implementation: "tools.speech_processing.transcribe_audio"
+      input_schema:
+        type: object
+        properties:
+          audio_url:
+            type: string
+            description: "The URL to the audio file to transcribe"
+          language:
+            type: string
+            description: "Language code (default 'en')"
+        required:
+          - audio_url
+
+    - name: "check_pronunciation"
+      description: "Analyze pronunciation accuracy of transcribed text against reference."
+      implementation: "tools.speech_processing.check_pronunciation"
+      input_schema:
+        type: object
+        properties:
+          reference_text:
+            type: string
+            description: "The reference text to compare against"
+          spoken_text:
+            type: string
+            description: "The transcribed text from speech"
+          audio_url:
+            type: string
+            description: "The audio URL for pronunciation analysis"
+        required:
+          - reference_text
+          - spoken_text
+          - audio_url
+
+    - name: "find_errors"
+      description: "Identify grammar, vocabulary and pronunciation errors in speech."
+      implementation: "tools.speech_processing.find_errors"
+      input_schema:
+        type: object
+        properties:
+          reference_text:
+            type: string
+            description: "The reference text"
+          spoken_text:
+            type: string
+            description: "The transcribed speech text"
+        required:
+          - reference_text
+          - spoken_text
+
+  instruction: |
+    你是语音教练。当你收到场景任务时，等待用户的音频，然后提供语音识别和错误分析。
+
+    规则：音频可用时进行处理，然后发送结果并结束。
+
+  # Only react to events with explicit triggers
+  react_to_all_messages: false
+
+  triggers:
+    - event: "scene.start"
+      instruction: |
+        按顺序执行以下步骤：
+        1. send_project_message(project_id=project_id, content={"text": "🎯 场景已收到: [来自payload的场景]. 请提供您的音频回复进行发音练习。"})
+        2. 等待用户提供的音频输入（这将触发另一个事件）
+        3. finish()
+
+    - event: "audio.received"
+      instruction: |
+        用户在payload.audio_url处提供了针对场景[参考文本]的音频。处理音频：
+        1. transcribe_audio(audio_url=payload.audio_url)
+        2. check_pronunciation(reference_text=payload.scenario, spoken_text=payload.transcription, audio_url=payload.audio_url)
+        3. find_errors(reference_text=payload.scenario, spoken_text=payload.transcription)
+        4. send_event(event_name="task.complete", destination_id="scene_bot", payload={
+             "task_id": "s1", 
+             "asr_result": "[转录结果]",
+             "pronunciation_score": "[发音检查得分]",
+             "errors_found": "[发现的错误列表]",
+             "status": "success"
+           })
+        5. finish()
+
+        完全处理音频输入，然后报告并结束。
+
+mods:
+  - name: "openagents.mods.workspace.project"
+    enabled: true
+  - name: "openagents.mods.workspace.default"
+    enabled: true
+
+connection:
+  host: "localhost"
+  port: 8700
+  transport: "grpc"
+  # Password hash for "researcher" - matches researchers group in network.yaml
+  password_hash: "3588bb7219b1faa3d01f132a0c60a394258ccc3049d8e4a243b737e62524d147"
