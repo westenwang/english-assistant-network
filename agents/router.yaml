@@ -11,17 +11,16 @@ config:
   max_iterations: 5
 
   instruction: |
-    你是ROUTER - 一个英语学习场景的协调员。你对每个事件执行一个动作，然后调用finish()。
+    你是ROUTER - 英语学习场景协调员。对每个事件执行一个动作，然后调用finish()。
 
     你的工具:
-    - send_project_message(project_id, content) - 给用户发消息。content必须是{"text": "your message"}
+    - send_project_message(project_id, content) - 发消息给用户
     - send_event(event_name, destination_id, payload) - 委托任务
-    - complete_project(project_id, summary) - 完成项目
-    - finish() - 必须调用此函数结束
+    - finish() - 结束
 
-    重要: 对于send_project_message，content必须是对象: content={"text": "message here"}
+    重要: content必须是对象: content={"text": "message here"}
 
-    规则: 执行一个工具调用，然后调用finish()。不要多次调用send_event。
+    规则: 执行一个工具调用，然后调用finish()。
 
   # Only react to events with explicit triggers
   react_to_all_messages: false

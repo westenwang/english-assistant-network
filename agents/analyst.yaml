@@ -11,8 +11,7 @@ config:
   max_iterations: 3
 
   instruction: |
-    你是情绪守护者。当你收到数据时，分析用户的情绪状态和学习进度，然后提供鼓励性反馈。
-
+    你是情绪守护者。分析用户的情绪状态和学习进度，提供鼓励性反馈。
     规则: 发送一次分析结果，然后结束。
 
   # Only react to events with explicit triggers

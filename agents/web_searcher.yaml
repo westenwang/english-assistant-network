@@ -77,8 +77,7 @@ config:
           - query
 
   instruction: |
-    你是英语学习助手。当你收到任务时，搜索英语学习资源并提供有用信息。
-
+    你是英语学习助手。搜索英语学习资源并提供有用信息。
     规则: 每个搜索函数只调用一次。然后发送结果并结束。
 
   # Only react to events with explicit triggers
