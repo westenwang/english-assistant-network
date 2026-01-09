@@ -138,3 +138,36 @@ def find_errors(reference_text: str, spoken_text: str) -> dict:
             "errors": [],
             "summary": f"Error detection failed: {str(e)}"
         }
+
+
+def process_text_input(reference_text: str, user_text: str) -> dict:
+    """
+    Process user's text input directly without audio transcription.
+    This allows for text-only interaction when audio processing is not available.
+
+    Args:
+        reference_text: The reference/correct text for the exercise
+        user_text: The text input by the user
+
+    Returns:
+        Dictionary with analysis results including errors and pronunciation feedback
+    """
+    try:
+        # Use the existing functions for error detection and pronunciation check
+        # Since there's no audio, we'll skip actual pronunciation scoring but still provide feedback
+        error_analysis = find_errors(reference_text, user_text)
+        pronunciation_analysis = check_pronunciation(reference_text, user_text, "")
+        
+        return {
+            "transcription_result": user_text,  # Since user provided text directly
+            "pronunciation_analysis": pronunciation_analysis,
+            "error_analysis": error_analysis,
+            "feedback_summary": f"Text analysis complete. Detected {error_analysis['total_errors']} areas for improvement."
+        }
+    except Exception as e:
+        return {
+            "transcription_result": user_text,
+            "pronunciation_analysis": {"score": 0, "feedback": "Pronunciation analysis unavailable in text-only mode", "detailed_analysis": ""},
+            "error_analysis": {"total_errors": 0, "errors": [], "summary": "Error detection failed"},
+            "feedback_summary": f"Text processing failed: {str(e)}"
+        }
