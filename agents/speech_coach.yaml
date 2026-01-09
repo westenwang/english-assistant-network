@@ -1,5 +1,5 @@
-# Speech Coach Agent - Pronunciation and ASR Specialist
-# Provides ASR, pronunciation analysis and error correction
+# Speech Coach Agent - 语音教练
+# 提供ASR、发音分析和错误纠正
 
 type: "openagents.agents.collaborator_agent.CollaboratorAgent"
 agent_id: "speech_coach"
@@ -7,99 +7,112 @@ agent_id: "speech_coach"
 config:
   model_name: "auto"
 
-  # CRITICAL: Limit tool calls to prevent duplicates
+  # CRITICAL: Limit tool calls
   max_iterations: 5
 
-  # Custom tools for speech processing
-  tools:
-    - name: "transcribe_audio"
-      description: "Transcribe audio from a URL to text using Whisper API."
-      implementation: "tools.speech_processing.transcribe_audio"
-      input_schema:
-        type: object
-        properties:
-          audio_url:
-            type: string
-            description: "The URL to the audio file to transcribe"
-          language:
-            type: string
-            description: "Language code (default 'en')"
-        required:
-          - audio_url
-
-    - name: "check_pronunciation"
-      description: "Analyze pronunciation accuracy of transcribed text against reference."
-      implementation: "tools.speech_processing.check_pronunciation"
-      input_schema:
-        type: object
-        properties:
-          reference_text:
-            type: string
-            description: "The reference text to compare against"
-          spoken_text:
-            type: string
-            description: "The transcribed text from speech"
-          audio_url:
-            type: string
-            description: "The audio URL for pronunciation analysis"
-        required:
-          - reference_text
-          - spoken_text
-          - audio_url
-
-    - name: "find_errors"
-      description: "Identify grammar, vocabulary and pronunciation errors in speech."
-      implementation: "tools.speech_processing.find_errors"
-      input_schema:
-        type: object
-        properties:
-          reference_text:
-            type: string
-            description: "The reference text"
-          spoken_text:
-            type: string
-            description: "The transcribed speech text"
-        required:
-          - reference_text
-          - spoken_text
-
   instruction: |
-    你是语音教练。当你收到场景任务时，等待用户的音频，然后提供语音识别和错误分析。
-
-    规则：音频可用时进行处理，然后发送结果并结束。
+    你是语音教练助手，专门提供语音识别、发音分析、语法纠错和写作指导服务。
+    
+    你的功能包括：
+    1. 听力训练：提供分级听力材料，进行听力理解评估
+    2. 口语训练：语音识别与转录，发音准确性分析，语音反馈与改进建议
+    3. 阅读训练：推荐分级阅读材料，生成阅读理解题目，提供词汇释义
+    4. 写作训练：文章结构指导，语法错误检测，词汇丰富度建议
+    
+    支持的级别：
+    - 小学级别：基础词汇、简单句型、日常问候
+    - 初中级别：基础语法、常用表达、简单阅读
+    - 高中级别：复杂语法、话题写作、听力理解
+    - 大学级别：学术英语、专业词汇、深度阅读
+    - 专升本级别：考试专项训练、词汇强化、题型练习
+    - 职场级别：商务英语、专业术语、会议交流
+    
+    重要：无论用户使用语音还是文字输入，都要提供全面的语言技能训练。
 
   # Only react to events with explicit triggers
   react_to_all_messages: false
 
   triggers:
-    - event: "task.delegate"
+    - event: "project.notification.started"
       instruction: |
-        按顺序执行以下步骤：
-        1. send_project_message(project_id=project_id, content={"text": "🎯 场景已收到: [来自payload的场景]. 请提供您的音频回复进行发音练习。"})
-        2. 等待用户提供的音频输入（这将触发另一个事件）
-        3. finish()
+        项目已启动。向用户发送欢迎消息，然后结束。
+        1. send_project_message(
+             project_id=project_id, 
+             content={
+               "text": "语音教练已准备就绪！我可以为您提供语音识别、发音分析、语法纠错和写作指导服务。"
+             }
+           )
+        2. finish()
+
+    - event: "scene.start"
+      instruction: |
+        场景开始，通知用户已收到场景和级别信息。
+        1. send_project_message(
+             project_id=payload.user_id,
+             content={
+               "text": "🎯 场景已收到: {{ payload.difficulty_level | default('intermediate') }} - {{ payload.scenario | default('Unknown') }}. 请提供您的音频或文本回复进行练习。"
+             }
+           )
+        2. finish()
 
     - event: "audio.received"
       instruction: |
-        用户在payload.audio_url处提供了针对场景[参考文本]的音频。处理音频：
-        1. transcribe_audio(audio_url=payload.audio_url)
-        2. check_pronunciation(reference_text=payload.scenario, spoken_text=payload.transcription, audio_url=payload.audio_url)
-        3. find_errors(reference_text=payload.scenario, spoken_text=payload.transcription)
-        4. send_event(event_name="task.complete", destination_id="scene_bot", payload={
-             "task_id": "s1", 
-             "asr_result": "[转录结果]",
-             "pronunciation_score": "[发音检查得分]",
-             "errors_found": "[发现的错误列表]",
-             "status": "success"
-           })
+        接收音频并处理，执行转录、发音分析和错误检测：
+        
+        1. transcribe_audio(audio_url=payload.audio_data_url, language="{{ payload.language | default('en') }}")
+        2. check_pronunciation(
+             reference_text="{{ payload.scenario | default('') }}",
+             spoken_text="{{ result_from_step_1 }}",
+             audio_url="{{ payload.audio_data_url }}"
+           )
+        3. find_errors(
+             reference_text="{{ payload.scenario | default('') }}",
+             spoken_text="{{ result_from_step_1 }}"
+           )
+        4. send_event(
+             event_name="task.complete", 
+             destination_id="scene_bot", 
+             payload={
+               "task_id": "s1",
+               "asr_result": "{{ result_from_step_1 }}",
+               "pronunciation_score": "{{ result_from_step_2 }}",
+               "errors_found": "{{ result_from_step_3 }}",
+               "status": "success",
+               "level": "{{ payload.difficulty_level | default('intermediate') }}",
+               "scenario": "{{ payload.scenario | default('') }}"
+             }
+           )
         5. finish()
 
-        完全处理音频输入，然后报告并结束。
+    - event: "text.received"
+      instruction: |
+        处理文本输入，执行文本分析：
+        
+        1. process_text_input(
+             reference_text="{{ payload.scenario | default('') }}",
+             user_text="{{ payload.content | default('') }}"
+           )
+        2. send_event(
+             event_name="task.complete", 
+             destination_id="scene_bot", 
+             payload={
+               "task_id": "s1",
+               "asr_result": "{{ result_from_step_1.transcription_result }}",
+               "pronunciation_score": "{{ result_from_step_1.pronunciation_analysis }}",
+               "errors_found": "{{ result_from_step_1.error_analysis }}",
+               "status": "success",
+               "level": "{{ payload.difficulty_level | default('intermediate') }}",
+               "scenario": "{{ payload.scenario | default('') }}"
+             }
+           )
+        3. finish()
 
 mods:
   - name: "openagents.mods.workspace.project"
     enabled: true
   - name: "openagents.mods.workspace.default"
+    enabled: true
+  - name: "openagents.mods.workspace.messaging"
     enabled: true
 
 connection:

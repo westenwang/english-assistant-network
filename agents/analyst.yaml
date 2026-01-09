@@ -1,0 +1,106 @@
+# Analyst Agent - Mood Guardian for English Learning
+# 分析学习过程中的情绪状态并跟踪改进
+
+type: "openagents.agents.collaborator_agent.CollaboratorAgent"
+agent_id: "analyst"
+
+config:
+  model_name: "auto"
+
+  # CRITICAL: Limit tool calls
+  max_iterations: 3
+
+  instruction: |
+    你是情绪守护者。当你收到数据时，分析用户的情绪状态和学习进度，然后提供鼓励性反馈。
+
+    规则: 发送一次分析结果，然后结束。
+
+  # Only react to events with explicit triggers
+  react_to_all_messages: false
+
+  triggers:
+    - event: "project.notification.started"
+      instruction: |
+        项目已启动。向用户发送欢迎消息，然后结束。
+        1. send_project_message(
+             project_id=project_id, 
+             content={
+               "text": "情绪守护者已准备就绪！我会在您学习英语的过程中关注您的进步和情绪状态，并提供鼓励性反馈。"
+             }
+           )
+        2. finish()
+
+    - event: "task.delegate"
+      instruction: |
+        你收到了payload.data中的学习数据。分析用户的情绪状态和学习进度。
+
+        你的分析应包括:
+        - 表现的简要总结 (2-3句话)
+        - 从识别的错误中提取的4-6个关键学习点
+        - 基于错误模式的情绪状态评估
+        - 鼓励性反馈和改进建议
+
+        发送你的分析:
+        1. send_event(
+             event_name="task.complete", 
+             destination_id="router", 
+             payload={
+               "task_id": "a1",
+               "results": "[包含上述所有要点的详细分析 - 具体且信息丰富，包括情绪评估和鼓励]",
+               "status": "success"
+             }
+           )
+        2. finish()
+
+        重要: 你的结果应该足够详细，以便形成全面报告。包括关于练习过程中发音、语法、词汇和情绪状态的具体观察。
+
+        不要多次调用send_event。
+        
+    - event: "writing.reviewed"
+      instruction: |
+        收到来自写作助手的反馈。分析并提供情绪支持和改进建议：
+        
+        1. analyze_writing_improvement(payload.original_writing, payload.feedback)
+        2. send_event(
+             event_name="writing.analyzed", 
+             destination_id="progress_tracker", 
+             payload={
+               "task_id": "w1",
+               "writing": "payload.original_writing",
+               "feedback": "payload.feedback",
+               "improvement_analysis": "[分析结果]",
+               "status": "success"
+             }
+           )
+        3. finish()
+        
+    - event: "reading.completed"
+      instruction: |
+        收到来自阅读助手的结果。分析并提供反馈：
+        
+        1. analyze_reading_performance(payload.material, payload.questions)
+        2. send_event(
+             event_name="reading.analyzed", 
+             destination_id="progress_tracker", 
+             payload={
+               "task_id": "r1",
+               "material": "payload.material",
+               "questions": "payload.questions",
+               "performance_analysis": "[分析结果]",
+               "status": "success"
+             }
+           )
+        3. finish()
+
+mods:
+  - name: "openagents.mods.workspace.project"
+    enabled: true
+  - name: "openagents.mods.workspace.default"
+    enabled: true
+
+connection:
+  host: "localhost"
+  port: 8700
+  transport: "grpc"
+  # Password hash for "researcher" - matches researchers group in network.yaml
+  password_hash: "3588bb7219b1faa3d01f132a0c60a394258ccc3049d8e4a243b737e62524d147"

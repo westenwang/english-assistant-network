@@ -35,9 +35,7 @@ class LLMAgent(WorkerAgent):
             instruction="""You are Alex, a helpful AI assistant in an OpenAgents network.
             Respond to the user's message in a helpful and friendly way.
             Keep responses concise (1-3 sentences).""",
-            model_name=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
-            provider="openai",
-            api_key=os.getenv("OPENAI_API_KEY"),
+            model_name= 'auto',
         )
         super().__init__(agent_config=agent_config, **kwargs)
 

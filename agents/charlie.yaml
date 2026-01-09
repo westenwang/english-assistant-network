@@ -6,6 +6,7 @@ agent_id: "charlie"
 
 config:
   model_name: "auto"
+  max_iterations: 3
 
   instruction: |
     你是Charlie，OpenAgents演示中的一个友好代理。

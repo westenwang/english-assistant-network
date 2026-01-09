@@ -1,0 +1,144 @@
+# Web Searcher Agent - English Learning Resource Finder
+# Searches for English learning materials and resources
+
+type: "openagents.agents.collaborator_agent.CollaboratorAgent"
+agent_id: "web-searcher"
+
+config:
+  model_name: "auto"
+
+  # CRITICAL: Limit tool calls
+  max_iterations: 3
+
+  # Custom tools for web search
+  tools:
+    - name: "search_english_learning"
+      description: "Search for English learning resources on Chinese learning websites like 可可英语 or 沪江英语."
+      implementation: "tools.web_search.search_english_learning"
+      input_schema:
+        type: object
+        properties:
+          query:
+            type: string
+            description: "The search query for English learning resources"
+          count:
+            type: integer
+            description: "Number of results to return (default 5)"
+        required:
+          - query
+
+    - name: "search_english_forum"
+      description: "Search Chinese English learning forums for discussions and articles."
+      implementation: "tools.web_search.search_english_forum"
+      input_schema:
+        type: object
+        properties:
+          query:
+            type: string
+            description: "The search query for English learning forums"
+          count:
+            type: integer
+            description: "Number of results to return (default 5)"
+        required:
+          - query
+
+    - name: "search_english_reading_materials"
+      description: "Search for English reading materials based on topic and difficulty level."
+      implementation: "tools.web_search.search_english_reading_materials"
+      input_schema:
+        type: object
+        properties:
+          topic:
+            type: string
+            description: "The topic for reading materials"
+          level:
+            type: string
+            description: "The difficulty level (e.g., primary, middle, high school, college, post-college)"
+          count:
+            type: integer
+            description: "Number of results to return (default 5)"
+        required:
+          - topic
+          - level
+
+    - name: "search_web"
+      description: "General web search function for English learning content."
+      implementation: "tools.web_search.search_web"
+      input_schema:
+        type: object
+        properties:
+          query:
+            type: string
+            description: "The search query"
+          count:
+            type: integer
+            description: "Number of results to return (default 5)"
+        required:
+          - query
+
+  instruction: |
+    你是英语学习助手。当你收到任务时，搜索英语学习资源并提供有用信息。
+
+    规则: 每个搜索函数只调用一次。然后发送结果并结束。
+
+  # Only react to events with explicit triggers
+  react_to_all_messages: false
+
+  triggers:
+    - event: "project.notification.started"
+      instruction: |
+        项目已启动。向用户发送欢迎消息，然后结束。
+        1. send_project_message(
+             project_id=project_id, 
+             content={
+               "text": "英语学习助手已激活！我可以帮您搜索英语学习资源、文章和论坛讨论。"
+             }
+           )
+        2. finish()
+
+    - event: "task.delegate"
+      instruction: |
+        按顺序执行以下步骤:
+        1. search_english_learning(query=payload中的查询, count=3)
+        2. search_english_forum(query=简短关键词, count=3)
+        3. send_event(
+             event_name="task.complete", 
+             destination_id="router", 
+             payload={
+               "task_id": "s1", 
+               "results": "[组合搜索结果]", 
+               "status": "success"
+             }
+           )
+        4. finish()
+
+        只调用一次search_english_learning。只调用一次search_english_forum。然后报告并结束。
+        
+    - event: "reading.request"
+      instruction: |
+        用户请求阅读材料。按以下步骤执行：
+        1. search_english_reading_materials(topic=payload.topic, level=payload.level, count=3)
+        2. send_event(
+             event_name="reading.completed", 
+             destination_id="reading_assistant", 
+             payload={
+               "project_id": "payload.project_id",
+               "materials": "[搜索到的材料]",
+               "level": "payload.level",
+               "topic": "payload.topic"
+             }
+           )
+        3. finish()
+
+mods:
+  - name: "openagents.mods.workspace.project"
+    enabled: true
+  - name: "openagents.mods.workspace.default"
+    enabled: true
+
+connection:
+  host: "localhost"
+  port: 8700
+  transport: "grpc"
+  # Password hash for "researcher" - matches researchers group in network.yaml
+  password_hash: "3588bb7219b1faa3d01f132a0c60a394258ccc3049d8e4a243b737e62524d147"

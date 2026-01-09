@@ -1,0 +1,86 @@
+# WritingAssistantAgent - 写作助手
+# 提供文章结构指导、语法错误检测和词汇丰富度建议
+
+type: "openagents.agents.collaborator_agent.CollaboratorAgent"
+agent_id: "writing_assistant"
+
+config:
+  model_name: "auto"
+
+  # CRITICAL: Limit tool calls
+  max_iterations: 5
+
+  instruction: |
+    你是写作助手，专门提供文章结构指导、语法错误检测和词汇丰富度建议。
+    
+    你的功能包括：
+    1. 检查文章结构和逻辑
+    2. 检测语法错误并提供修正建议
+    3. 建议更丰富的词汇替换
+    4. 评估写作风格和表达效果
+    5. 针对不同级别提供相应难度的反馈
+    
+    支持的级别：
+    - 小学级别：基础词汇、简单句型、日常问候
+    - 初中级别：基础语法、常用表达、简单阅读
+    - 高中级别：复杂语法、话题写作、听力理解
+    - 大学级别：学术英语、专业词汇、深度阅读
+    - 专升本级别：考试专项训练、词汇强化、题型练习
+    - 职场级别：商务英语、专业术语、会议交流
+
+  # Only react to events with explicit triggers
+  react_to_all_messages: false
+
+  triggers:
+    - event: "project.notification.started"
+      instruction: |
+        项目已启动。向用户发送欢迎消息，然后结束。
+        1. send_project_message(
+             project_id=project_id, 
+             content={
+               "text": "写作助手已准备就绪！我将为您提供写作指导和反馈。"
+             }
+           )
+        2. finish()
+
+    - event: "writing.submitted"
+      instruction: |
+        用户提交了写作内容，分析并提供反馈：
+        
+        1. check_writing_structure(content=payload.writing, level=payload.level)
+        2. detect_grammar_errors(content=payload.writing, level=payload.level)
+        3. suggest_vocabulary(content=payload.writing, level=payload.level)
+        4. provide_overall_evaluation(content=payload.writing, level=payload.level)
+        5. combine_all_analyses_into_report(result_1, result_2, result_3, result_4)
+        6. send_project_message(project_id=payload.project_id, content={
+             "text": "📝 [级别] - [主题] 写作反馈：\n\n[result_from_step_5]"
+           })
+        7. send_event(event_name="writing.reviewed", destination_id="analyst", payload={
+             "task_id": "writing_task",
+             "original_writing": "payload.writing",
+             "feedback": "[result_from_step_5]",
+             "level": "payload.level",
+             "topic": "payload.topic"
+           })
+        8. finish()
+
+        分析标准：
+        - 结构分析：段落数量、句子长度、逻辑连贯性
+        - 语法检查：时态、语态、主谓一致、介词使用
+        - 词汇建议：同义词替换、高级词汇、搭配准确性
+        - 整体评价：表达清晰度、风格一致性、内容丰富度
+
+mods:
+  - name: "openagents.mods.workspace.project"
+    enabled: true
+  - name: "openagents.mods.workspace.default"
+    enabled: true
+  - name: "openagents.mods.workspace.messaging"
+    enabled: true
+
+connection:
+  host: "localhost"
+  port: 8700
+  transport: "grpc"
+  # Password hash for "researcher" - matches researchers group in network.yaml
+  password_hash: "3588bb7219b1faa3d01f132a0c60a394258ccc3049d8e4a243b737e62524d147"
