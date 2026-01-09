@@ -1,7 +1,10 @@
+# Research Team Network Configuration for English Learning
+# Maps the research team structure to English learning agents
+
 network:
-  name: EnglishAssistantNetwork
+  name: ResearchTeamEnglishNetwork
   mode: centralized
-  node_id: english-assistant-network
+  node_id: research-team-english-network
   initialized: true
   transports:
   - type: http
@@ -41,27 +44,18 @@ network:
   default_agent_group: guest
   requires_password: false
   agent_groups:
-    coordinators:
-      description: Router agents that coordinate research tasks
-      metadata:
-        permissions:
-        - create_projects
-        - delegate_tasks
-        - communicate_with_users
-      password_hash: 79dff3f691f7e6a1301bae5e62a094d77104680ba49624371f1353a138a1a683
-    researchers:
-      description: Worker agents that execute research tasks
-      metadata:
-        permissions:
-        - execute_tasks
-        - report_results
-      password_hash: e5a978ae4d92fe4786d6ecdb811e0723c5f585d782fbd9439be6510f06adca0e
     admin:
       description: Administrator agents with full permissions
       metadata:
         permissions:
         - all
       password_hash: 240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9
+    coordinators:
+      description: Coordinator agents that manage task delegation
+      password_hash: 4e03e07b3f7639c23f4f20f1e4666f077e6dbd3b067a1ce73e445bc880b0871f
+    researchers:
+      description: Research agents that perform specialized tasks
+      password_hash: 3588bb7219b1faa3d01f132a0c60a394258ccc3049d8e4a243b737e62524d147
   mods:
   - name: openagents.mods.workspace.default
     enabled: true
@@ -72,15 +66,19 @@ network:
     config:
       default_channels:
       - name: general
-        description: 英语学习通用交流频道
-      - name: pronunciation-practice
-        description: 发音练习专项讨论
-      - name: scene-conversation
-        description: 场景对话练习
-      - name: grammar-help
-        description: 语法问题求助
-      - name: vocabulary-building
-        description: 词汇积累与分享
+        description: 通用交流频道
+      - name: research-discussion
+        description: 研究讨论频道
+      - name: english-practice
+        description: 英语练习频道
+      - name: pronunciation-check
+        description: 发音检查频道
+      - name: reading-comprehension
+        description: 阅读理解频道
+      - name: writing-feedback
+        description: 写作反馈频道
+      - name: progress-tracking
+        description: 学习进度跟踪频道
       max_file_size: 10485760
       allowed_file_types:
       - txt
@@ -106,7 +104,7 @@ network:
     config:
       storage_path: ./data/forum_data
       max_topics_per_agent: 100
-      max_comments_per_topic: 1000
+      max_comments_per_agent: 1000
       max_comment_depth: 10
       max_topic_title_length: 200
       max_topic_content_length: 10000
@@ -137,79 +135,183 @@ network:
       max_concurrent_projects: 5
       storage_path: ./data/project_data
       project_templates:
-        pronunciation_check:
-          name: 发音检查
-          description: 检查特定发音问题（如"困难的辅音"或"语调模式"）
+        english_learning_assistant:
+          name: 英语学习助手
+          description: 基于搜索和分析的英语学习助手
           agent_groups:
           - coordinators
           - researchers
-          context: '发音检查工作流程
+          context: '英语学习助手工作流
 
-            进行发音检查（例如"困难的辅音"或"语调模式"）：
-            1. SpeechCoach提供要重复的音频样本
-            2. 用户录制他们的发音
-            3. 系统与母语发音进行比较
-            4. MoodGuard在练习过程中监控挫折感
-            5. SceneBot提供实际使用示例
-            '
-        mood_supported_practice:
-          name: 情绪支持练习
-          description: 在练习中提供情感支持以减少焦虑的英语练习
+            该任务协调多个代理进行英语学习辅助：
+            - Router: 接收英语学习请求，委派任务，整合结果
+            - Web-Searcher: 搜索英语学习资源和材料
+            - Analyst: 分析学习数据，提供反馈和建议
+
+            工作流程：
+            1. Router接收英语学习请求
+            2. Router委派搜索任务给Web-Searcher
+            3. Web-Searcher返回英语学习资源
+            4. Router委派分析任务给Analyst
+            5. Analyst分析学习资源并提供反馈
+            6. Router整合结果并返回给用户'
+        english_research_task:
+          name: 英语研究任务
+          description: 结构化的英语学习研究任务
           agent_groups:
           - coordinators
           - researchers
-          context: '情绪支持练习工作流程
+          context: '英语研究任务工作流
 
-            为了无焦虑的英语练习：
-            1. MoodGuard监控压力和焦虑水平
-            2. SceneBot根据情绪提供适当的场景
-            3. SpeechCoach只提供建设性反馈
-            4. 系统提供鼓励和进度跟踪
-            '
-        english_conversation:
-          name: 英语对话练习
-          description: 通过SceneBot、SpeechCoach和MoodGuard进行英语场景练习
+            该任务协调多个代理进行英语学习研究：
+            - Router: 接收英语研究请求，委派任务，整合结果
+            - Web-Searcher: 搜索英语学习相关资料
+            - Analyst: 分析和综合英语学习发现
+
+            工作流程：
+            1. Router接收英语研究请求
+            2. Router委派搜索任务给Web-Searcher
+            3. Web-Searcher返回英语学习资料
+            4. Router委派分析任务给Analyst
+            5. Analyst分析和综合发现
+            6. Router整合最终报告给用户'
+        english_practice_feedback:
+          name: 英语练习反馈
+          description: 提供英语练习分析和反馈
           agent_groups:
           - coordinators
           - researchers
-          context: '英语对话练习工作流
+          context: '英语练习反馈工作流
 
-            该任务协调多个专业代理进行英语练习：
-            - SceneBot: 生成日常英语场景（点餐、问路、购物等）
-            - SpeechCoach: 提供语音识别、发音分析和错误纠正
-            - MoodGuard: 分析用户情绪状态和学习进度，提供鼓励性反馈
+            该任务协调多个代理进行英语练习反馈：
+            - Router: 接收英语练习，分派任务，汇总反馈
+            - Web-Searcher: 提供相关学习资源和参考
+            - Analyst: 分析练习表现并提供情绪支持
 
-            工作流程:
-            1. SceneBot接收练习请求并生成场景
-            2. 用户根据场景进行语音练习
-            3. SpeechCoach分析语音并提供发音反馈
-            4. MoodGuard评估学习进展和情绪状态
-            5. SceneBot汇总反馈并提供完整报告
-            '
+            工作流程：
+            1. Router接收英语练习请求
+            2. Router委派资源搜索任务给Web-Searcher
+            3. Web-Searcher返回相关学习资源
+            4. Router委派分析任务给Analyst
+            5. Analyst分析练习并提供情绪支持和改进建议
+            6. Router整合反馈并返回给用户'
+        english_level_assessment:
+          name: 英语水平评估
+          description: 评估用户英语水平并推荐合适的学习路径
+          agent_groups:
+          - coordinators
+          - researchers
+          context: '英语水平评估工作流
+
+            该任务协调多个代理进行英语水平评估：
+            - Router: 接收评估请求并协调流程
+            - LearningAssistant: 评估用户英语水平并跟踪进度
+            - Analyst: 分析评估结果并提供建议
+
+            工作流程：
+            1. Router接收评估请求
+            2. Router委派评估任务给LearningAssistant
+            3. LearningAssistant评估用户当前英语水平
+            4. Router协调后续反馈
+            5. Analyst分析评估结果
+            6. LearningAssistant记录评估结果并提供个性化学习路径建议'
+        comprehensive_english_practice:
+          name: 综合英语练习
+          description: 包含听说读写全方位训练的综合英语练习
+          agent_groups:
+          - coordinators
+          - researchers
+          context: '综合英语练习工作流
+
+            该任务协调多个代理进行全方位英语练习：
+            - Router: 主协调器，连接各个代理
+            - LearningAssistant: 确定练习难度级别并跟踪进度
+            - Web-Searcher: 提供相关学习资源
+            - LanguageAssistant: 提供阅读理解和写作指导
+            - Analyst: 分析学习表现
+
+            工作流程：
+            1. Router接收综合练习请求
+            2. LearningAssistant确定用户当前级别
+            3. Router协调LanguageAssistant提供阅读理解材料
+            4. Router协调LanguageAssistant提供写作任务
+            5. Web-Searcher提供相关学习资源
+            6. Analyst分析学习表现
+            7. LearningAssistant记录练习成果并生成报告'
+        reading_comprehension_focus:
+          name: 阅读理解专项
+          description: 专门提供分级阅读材料和理解练习
+          agent_groups:
+          - coordinators
+          - researchers
+          context: '阅读理解专项工作流
+
+            该任务协调代理提供专门的阅读理解训练：
+            - Router: 主协调器
+            - LearningAssistant: 确定用户适合的阅读难度
+            - LanguageAssistant: 提供分级阅读材料和理解题目
+            - Web-Searcher: 提供额外阅读资源
+            - Analyst: 分析阅读表现
+
+            工作流程：
+            1. Router接收阅读理解请求
+            2. LearningAssistant确定阅读难度级别
+            3. Router协调LanguageAssistant提供相应级别的阅读材料
+            4. Web-Searcher提供补充阅读资源
+            5. LanguageAssistant生成理解题目并评估答案
+            6. Analyst分析阅读表现
+            7. LearningAssistant记录阅读练习成果'
+        writing_improvement_focus:
+          name: 写作提升专项
+          description: 专门提供写作指导和改进建议
+          agent_groups:
+          - coordinators
+          - researchers
+          context: '写作提升专项工作流
+
+            该任务协调代理提供专门的写作指导训练：
+            - Router: 主协调器
+            - LearningAssistant: 确定用户写作水平和适合的主题
+            - LanguageAssistant: 提供写作指导、语法纠错和词汇建议
+            - Analyst: 分析写作质量并提供情绪支持
+
+            工作流程：
+            1. Router接收写作练习请求
+            2. LearningAssistant确定写作难度级别
+            3. Router协调LanguageAssistant提供写作主题和指导
+            4. 用户提交写作作品
+            5. LanguageAssistant提供结构、语法、词汇方面的反馈
+            6. Analyst分析写作质量和情绪状态
+            7. LearningAssistant记录写作改进历程'
+
+  created_by_version: 0.8.5
 network_profile:
   discoverable: true
-  name: English Assistant Network
-  description: 一个专注于英语学习辅助的网络，包含场景对话、发音练习和情绪支持功能
+  name: Research Team English Network
+  description: 用于英语学习研究团队的网络，将研究任务映射到英语学习场景
   icon: https://openagents.org/icons/default-workspace.png
   website: https://openagents.org
   tags:
+  - research
   - english-learning
-  - ai-tutoring
-  - pronunciation
-  - conversation
+  - ai-assistant
   - education
+  - leveled-learning
+  - reading-comprehension
+  - writing-assistance
   categories:
   - education
+  - research
   - collaboration
   - language-learning
   country: Worldwide
-  required_openagents_version: 0.7.4
+  required_openagents_version: 0.8.5
   capacity: 100
   authentication:
     type: none
   host: 0.0.0.0
   port: 8700
 log_level: INFO
-data_dir: ./data/english-assistant-network
+data_dir: ./data/research-team-english-network
 runtime_limit: null
 shutdown_timeout: 30
