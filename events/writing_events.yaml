@@ -1,0 +1,274 @@
+asyncapi: '3.0.0'
+info:
+  title: Writing Events
+  version: '1.0.0'
+  description: |
+    Writing-related events for English learning assistant.
+    These events handle writing tasks, reviews, and feedback.
+
+channels:
+  writing/task:
+    address: writing.task
+    messages:
+      writing.task:
+        $ref: '#/components/messages/WritingTask'
+    description: Channel for assigning writing tasks
+
+  writing/submission:
+    address: writing.submission
+    messages:
+      writing.submission:
+        $ref: '#/components/messages/WritingSubmission'
+    description: Channel for submitting writing exercises
+
+  writing/review:
+    address: writing.review
+    messages:
+      writing.reviewed:
+        $ref: '#/components/messages/WritingReviewed'
+    description: Channel for writing reviews and feedback
+
+  writing/feedback:
+    address: writing.feedback
+    messages:
+      writing.feedback:
+        $ref: '#/components/messages/WritingFeedback'
+    description: Channel for detailed writing feedback
+
+operations:
+  assignWritingTask:
+    action: send
+    channel:
+      $ref: '#/channels/writing~1task'
+    summary: Assign a writing task
+    description: |
+      Emit an event to assign a writing task to a user.
+    x-agent-tool:
+      enabled: true
+      name: assign_writing_task
+      description: "Assign a writing task to a user"
+
+  submitWriting:
+    action: send
+    channel:
+      $ref: '#/channels/writing~1submission'
+    summary: Submit a writing exercise
+    description: |
+      Emit an event to submit a writing exercise for review.
+    x-agent-tool:
+      enabled: true
+      name: submit_writing
+      description: "Submit a writing exercise for review"
+
+  reviewWriting:
+    action: send
+    channel:
+      $ref: '#/channels/writing~1review'
+    summary: Review a writing submission
+    description: |
+      Emit an event to review a writing submission and provide feedback.
+    x-agent-tool:
+      enabled: true
+      name: review_writing
+      description: "Review a writing submission and provide feedback"
+
+  provideFeedback:
+    action: send
+    channel:
+      $ref: '#/channels/writing~1feedback'
+    summary: Provide detailed feedback on writing
+    description: |
+      Emit an event to provide detailed feedback on a writing submission.
+    x-agent-tool:
+      enabled: true
+      name: provide_feedback
+      description: "Provide detailed feedback on a writing submission"
+
+components:
+  messages:
+    WritingTask:
+      name: writing.task
+      title: Writing Task
+      summary: Assign a writing task
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/WritingTaskPayload'
+
+    WritingSubmission:
+      name: writing.submission
+      title: Writing Submission
+      summary: Submit a writing exercise
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/WritingSubmissionPayload'
+
+    WritingReviewed:
+      name: writing.reviewed
+      title: Writing Reviewed
+      summary: Writing review and feedback
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/WritingReviewedPayload'
+
+    WritingFeedback:
+      name: writing.feedback
+      title: Writing Feedback
+      summary: Detailed writing feedback
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/WritingFeedbackPayload'
+
+  schemas:
+    WritingTaskPayload:
+      type: object
+      description: Payload for writing task assignment
+      required:
+        - task_id
+        - user_id
+        - topic
+        - level
+      properties:
+        task_id:
+          type: string
+          description: Unique identifier for the writing task
+        user_id:
+          type: string
+          description: ID of the user receiving the task
+        topic:
+          type: string
+          description: Topic for the writing exercise
+        level:
+          type: string
+          description: English level for the task
+          enum: ["beginner", "elementary", "pre_intermediate", "intermediate", "upper_intermediate", "advanced", "proficient"]
+        instructions:
+          type: string
+          description: Specific instructions for the writing task
+        word_limit:
+          type: integer
+          minimum: 50
+          description: Maximum number of words for the writing task
+        deadline:
+          type: string
+          format: date-time
+          description: Deadline for completing the task
+
+    WritingSubmissionPayload:
+      type: object
+      description: Payload for writing submissions
+      required:
+        - submission_id
+        - task_id
+        - user_id
+        - content
+      properties:
+        submission_id:
+          type: string
+          description: Unique identifier for the submission
+        task_id:
+          type: string
+          description: ID of the original writing task
+        user_id:
+          type: string
+          description: ID of the user who submitted
+        content:
+          type: string
+          description: The actual writing content submitted
+        timestamp:
+          type: string
+          format: date-time
+          description: Time when the submission was made
+
+    WritingReviewedPayload:
+      type: object
+      description: Payload for writing reviews and feedback
+      required:
+        - submission_id
+        - reviewer_id
+        - overall_score
+        - feedback
+      properties:
+        submission_id:
+          type: string
+          description: ID of the writing submission being reviewed
+        reviewer_id:
+          type: string
+          description: ID of the reviewer (AI or human)
+        overall_score:
+          type: integer
+          minimum: 1
+          maximum: 10
+          description: Overall score for the writing (1-10)
+        feedback:
+          type: string
+          description: General feedback on the writing
+        grammar_score:
+          type: integer
+          minimum: 1
+          maximum: 10
+          description: Grammar-specific score (1-10)
+        vocabulary_score:
+          type: integer
+          minimum: 1
+          maximum: 10
+          description: Vocabulary usage score (1-10)
+        structure_score:
+          type: integer
+          minimum: 1
+          maximum: 10
+          description: Structure and organization score (1-10)
+        suggestions:
+          type: array
+          items:
+            type: string
+          description: Specific suggestions for improvement
+        timestamp:
+          type: string
+          format: date-time
+          description: Time when the review was completed
+
+    WritingFeedbackPayload:
+      type: object
+      description: Payload for detailed writing feedback
+      required:
+        - submission_id
+        - feedback_content
+      properties:
+        submission_id:
+          type: string
+          description: ID of the writing submission
+        feedback_content:
+          type: string
+          description: Detailed feedback content
+        specific_comments:
+          type: array
+          items:
+            type: object
+            properties:
+              line_number:
+                type: integer
+                description: Line number of the comment
+              original_text:
+                type: string
+                description: Original text being commented on
+              suggested_text:
+                type: string
+                description: Suggested correction or improvement
+              comment:
+                type: string
+                description: Explanation of the feedback
+        areas_of_praise:
+          type: array
+          items:
+            type: string
+          description: Positive aspects of the writing
+        areas_for_improvement:
+          type: array
+          items:
+            type: string
+          description: Areas that need improvement
+        next_steps:
+          type: array
+          items:
+            type: string
+          description: Recommended next steps for the learner

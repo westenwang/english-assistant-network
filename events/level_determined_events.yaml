@@ -1,0 +1,86 @@
+asyncapi: '3.0.0'
+info:
+  title: Level Determined Events
+  version: '1.0.0'
+  description: |
+    Level determination-related events for English learning assistant.
+    These events handle the notification when a user's level has been determined.
+
+channels:
+  level/determined:
+    address: level.determined
+    messages:
+      level.determined:
+        $ref: '#/components/messages/LevelDetermined'
+    description: Channel for notifying when a user's level has been determined
+
+operations:
+  determineLevel:
+    action: send
+    channel:
+      $ref: '#/channels/level~1determined'
+    summary: Notify that a level has been determined
+    description: |
+      Emit an event to notify that a user's English level has been determined.
+    x-agent-tool:
+      enabled: true
+      name: determine_level
+      description: "Notify that a user's English level has been determined"
+
+components:
+  messages:
+    LevelDetermined:
+      name: level.determined
+      title: Level Determined
+      summary: Notification of determined level
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/LevelDeterminedPayload'
+
+  schemas:
+    LevelDeterminedPayload:
+      type: object
+      description: Payload for level determination notifications
+      required:
+        - project_id
+        - level
+      properties:
+        project_id:
+          type: string
+          description: ID of the project for which the level is determined
+        level:
+          type: string
+          enum: ["beginner", "elementary", "pre_intermediate", "intermediate", "upper_intermediate", "advanced", "proficient", "小学级别", "初中级别", "高中级别", "大学级别", "专升本级别", "职场级别"]
+          description: Determined English level for the user
+        user_input:
+          type: string
+          description: User input that was used to determine the level
+        assessment_details:
+          type: object
+          description: Details of the assessment used to determine the level
+          properties:
+            vocabulary_range:
+              type: string
+              description: Assessed vocabulary range
+            grammar_complexity:
+              type: string
+              description: Observed grammar complexity
+            fluency_indicators:
+              type: array
+              items:
+                type: string
+              description: Indicators of fluency observed
+            specific_keywords:
+              type: array
+              items:
+                type: string
+              description: Specific keywords that influenced level determination
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Confidence level in the determination (0-1)
+        timestamp:
+          type: string
+          format: date-time
+          description: Time when the level was determined

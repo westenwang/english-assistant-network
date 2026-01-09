@@ -1,0 +1,197 @@
+asyncapi: '3.0.0'
+info:
+  title: Reading Events
+  version: '1.0.0'
+  description: |
+    Reading-related events for English learning assistant.
+    These events handle reading tasks, requests, and completion notifications.
+
+channels:
+  reading/request:
+    address: reading.request
+    messages:
+      reading.request:
+        $ref: '#/components/messages/ReadingRequest'
+    description: Channel for requesting reading materials
+
+  reading/completed:
+    address: reading.completed
+    messages:
+      reading.completed:
+        $ref: '#/components/messages/ReadingCompleted'
+    description: Channel for reading completion notifications
+
+  reading/analyzed:
+    address: reading.analyzed
+    messages:
+      reading.analyzed:
+        $ref: '#/components/messages/ReadingAnalyzed'
+    description: Channel for reading analysis results
+
+operations:
+  requestReading:
+    action: send
+    channel:
+      $ref: '#/channels/reading~1request'
+    summary: Request a reading material
+    description: |
+      Emit an event to request a reading material for the user.
+    x-agent-tool:
+      enabled: true
+      name: request_reading
+      description: "Request a reading material for the user"
+
+  completeReading:
+    action: send
+    channel:
+      $ref: '#/channels/reading~1completed'
+    summary: Mark reading as completed
+    description: |
+      Emit an event to notify that a reading exercise has been completed.
+    x-agent-tool:
+      enabled: true
+      name: complete_reading
+      description: "Mark a reading exercise as completed"
+
+  analyzeReading:
+    action: send
+    channel:
+      $ref: '#/channels/reading~1analyzed'
+    summary: Analyze reading performance
+    description: |
+      Emit an event to share analysis of reading performance.
+    x-agent-tool:
+      enabled: true
+      name: analyze_reading
+      description: "Analyze reading performance and share results"
+
+components:
+  messages:
+    ReadingRequest:
+      name: reading.request
+      title: Reading Request
+      summary: Request a reading material
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/ReadingRequestPayload'
+
+    ReadingCompleted:
+      name: reading.completed
+      title: Reading Completed
+      summary: Reading completion notification
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/ReadingCompletedPayload'
+
+    ReadingAnalyzed:
+      name: reading.analyzed
+      title: Reading Analyzed
+      summary: Reading analysis results
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/ReadingAnalyzedPayload'
+
+  schemas:
+    ReadingRequestPayload:
+      type: object
+      description: Payload for reading requests
+      required:
+        - request_id
+        - user_id
+        - level
+        - topic
+      properties:
+        request_id:
+          type: string
+          description: Unique identifier for the request
+        user_id:
+          type: string
+          description: ID of the user requesting the material
+        level:
+          type: string
+          description: English level for the reading material
+          enum: ["beginner", "elementary", "pre_intermediate", "intermediate", "upper_intermediate", "advanced", "proficient"]
+        topic:
+          type: string
+          description: Preferred topic for the reading material
+        length:
+          type: string
+          enum: ["short", "medium", "long"]
+          description: Desired length of the reading material
+        preferences:
+          type: array
+          items:
+            type: string
+          description: Special preferences for the reading material
+
+    ReadingCompletedPayload:
+      type: object
+      description: Payload for reading completion notifications
+      required:
+        - request_id
+        - user_id
+        - completion_time
+      properties:
+        request_id:
+          type: string
+          description: ID of the original reading request
+        user_id:
+          type: string
+          description: ID of the user who completed the reading
+        completion_time:
+          type: number
+          description: Time taken to complete the reading (in seconds)
+        comprehension_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Score for reading comprehension
+        words_learned:
+          type: array
+          items:
+            type: string
+          description: New words learned during the reading
+        timestamp:
+          type: string
+          format: date-time
+          description: Time when the reading was completed
+
+    ReadingAnalyzedPayload:
+      type: object
+      description: Payload for reading analysis results
+      required:
+        - request_id
+        - analyzer_id
+        - analysis_result
+      properties:
+        request_id:
+          type: string
+          description: ID of the reading request being analyzed
+        analyzer_id:
+          type: string
+          description: ID of the analyzer (AI or system component)
+        analysis_result:
+          type: string
+          description: Detailed analysis of the reading performance
+        strengths:
+          type: array
+          items:
+            type: string
+          description: Strengths identified in the reading performance
+        weaknesses:
+          type: array
+          items:
+            type: string
+          description: Weaknesses identified in the reading performance
+        recommendations:
+          type: array
+          items:
+            type: string
+          description: Recommendations for improvement
+        complexity_level:
+          type: string
+          description: Complexity level of the reading material
+        timestamp:
+          type: string
+          format: date-time
+          description: Time when the analysis was completed

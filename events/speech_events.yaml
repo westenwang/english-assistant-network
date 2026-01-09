@@ -1,0 +1,244 @@
+asyncapi: '3.0.0'
+info:
+  title: Speech Events
+  version: '1.0.0'
+  description: |
+    Speech-related events for English learning assistant.
+    These events handle speech coaching, scene activation, and audio processing.
+
+channels:
+  scene/start:
+    address: scene.start
+    messages:
+      scene.start:
+        $ref: '#/components/messages/SceneStart'
+    description: Channel for starting a scene or scenario
+
+  audio/received:
+    address: audio.received
+    messages:
+      audio.received:
+        $ref: '#/components/messages/AudioReceived'
+    description: Channel for receiving audio data
+
+  text/received:
+    address: text.received
+    messages:
+      text.received:
+        $ref: '#/components/messages/TextReceived'
+    description: Channel for receiving text data
+
+operations:
+  startScene:
+    action: send
+    channel:
+      $ref: '#/channels/scene~1start'
+    summary: Start a scene or scenario
+    description: |
+      Emit an event to start a specific scene or scenario for speech practice.
+    x-agent-tool:
+      enabled: true
+      name: start_scene
+      description: "Start a specific scene or scenario for speech practice"
+
+  receiveAudio:
+    action: send
+    channel:
+      $ref: '#/channels/audio~1received'
+    summary: Receive audio data
+    description: |
+      Emit an event when audio data is received for processing.
+    x-agent-tool:
+      enabled: true
+      name: receive_audio
+      description: "Process received audio data"
+
+  receiveText:
+    action: send
+    channel:
+      $ref: '#/channels/text~1received'
+    summary: Receive text data
+    description: |
+      Emit an event when text data is received for processing.
+    x-agent-tool:
+      enabled: true
+      name: receive_text
+      description: "Process received text data"
+
+components:
+  messages:
+    SceneStart:
+      name: scene.start
+      title: Scene Start
+      summary: Start a scene or scenario
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/SceneStartPayload'
+
+    AudioReceived:
+      name: audio.received
+      title: Audio Received
+      summary: Audio data received
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/AudioReceivedPayload'
+
+    TextReceived:
+      name: text.received
+      title: Text Received
+      summary: Text data received
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/TextReceivedPayload'
+
+  schemas:
+    SceneStartPayload:
+      type: object
+      description: Payload for scene start events
+      required:
+        - scene_id
+        - user_id
+        - scene_type
+      properties:
+        scene_id:
+          type: string
+          description: Unique identifier for the scene
+        user_id:
+          type: string
+          description: ID of the user participating in the scene
+        scene_type:
+          type: string
+          enum: ["conversation", "presentation", "interview", "roleplay", "storytelling", "daily_activity"]
+          description: Type of scene being started
+        scenario:
+          type: string
+          description: Specific scenario for the scene (e.g., restaurant, airport, job interview)
+        difficulty_level:
+          type: string
+          enum: ["beginner", "elementary", "pre_intermediate", "intermediate", "upper_intermediate", "advanced", "proficient"]
+          description: Difficulty level of the scene
+        language_focus:
+          type: array
+          items:
+            type: string
+            enum: ["pronunciation", "vocabulary", "grammar", "fluency", "accent_reduction", "intonation"]
+          description: Language aspects to focus on during the scene
+        duration:
+          type: integer
+          description: Expected duration of the scene in minutes
+        context:
+          type: string
+          description: Background context for the scene
+        objectives:
+          type: array
+          items:
+            type: string
+          description: Learning objectives for the scene
+        timestamp:
+          type: string
+          format: date-time
+          description: Time when the scene was started
+
+    AudioReceivedPayload:
+      type: object
+      description: Payload for audio received events
+      required:
+        - audio_id
+        - user_id
+        - audio_data_url
+        - timestamp
+      properties:
+        audio_id:
+          type: string
+          description: Unique identifier for the audio data
+        user_id:
+          type: string
+          description: ID of the user who provided the audio
+        audio_data_url:
+          type: string
+          description: URL or path to the audio data file
+        audio_format:
+          type: string
+          enum: ["wav", "mp3", "ogg", "m4a", "aac"]
+          description: Format of the audio data
+        duration:
+          type: number
+          description: Duration of the audio in seconds
+        language:
+          type: string
+          description: Detected or expected language of the audio
+        transcription:
+          type: string
+          description: Transcription of the audio content (if available)
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Confidence level of audio processing
+        processing_notes:
+          type: string
+          description: Notes from audio processing
+        timestamp:
+          type: string
+          format: date-time
+          description: Time when the audio was received
+
+    TextReceivedPayload:
+      type: object
+      description: Payload for text received events
+      required:
+        - text_id
+        - user_id
+        - content
+        - timestamp
+      properties:
+        text_id:
+          type: string
+          description: Unique identifier for the text data
+        user_id:
+          type: string
+          description: ID of the user who provided the text
+        content:
+          type: string
+          description: The actual text content received
+        content_type:
+          type: string
+          enum: ["transcription", "manual_input", "translation", "correction", "prompt", "response"]
+          description: Type of text content
+        source_language:
+          type: string
+          description: Source language of the text
+        target_language:
+          type: string
+          description: Target language for processing
+        processing_status:
+          type: string
+          enum: ["received", "processing", "processed", "error"]
+          description: Processing status of the text
+        analysis_result:
+          type: object
+          description: Result of text analysis (if applicable)
+          properties:
+            grammar_errors:
+              type: array
+              items:
+                type: object
+                properties:
+                  position:
+                    type: integer
+                  error:
+                    type: string
+                  correction:
+                    type: string
+            vocabulary_suggestions:
+              type: array
+              items:
+                type: string
+            fluency_score:
+              type: integer
+              minimum: 0
+              maximum: 100
+        timestamp:
+          type: string
+          format: date-time
+          description: Time when the text was received

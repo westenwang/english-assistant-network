@@ -1,0 +1,108 @@
+asyncapi: '3.0.0'
+info:
+  title: Evaluation Events
+  version: '1.0.0'
+  description: |
+    Evaluation-related events for English learning assistant.
+    These events handle level evaluation and skill assessments.
+
+channels:
+  evaluate/level:
+    address: evaluate.level
+    messages:
+      evaluate.level:
+        $ref: '#/components/messages/EvaluateLevel'
+    description: Channel for evaluating user's English level
+
+operations:
+  evaluateLevel:
+    action: send
+    channel:
+      $ref: '#/channels/evaluate~1level'
+    summary: Evaluate user's English level
+    description: |
+      Emit an event to evaluate the user's current English level.
+    x-agent-tool:
+      enabled: true
+      name: evaluate_level
+      description: "Evaluate the user's English level"
+
+components:
+  messages:
+    EvaluateLevel:
+      name: evaluate.level
+      title: Evaluate Level
+      summary: Evaluate user's English level
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/EvaluateLevelPayload'
+
+  schemas:
+    EvaluateLevelPayload:
+      type: object
+      description: Payload for level evaluation
+      required:
+        - evaluation_id
+        - user_id
+        - evaluation_type
+      properties:
+        evaluation_id:
+          type: string
+          description: Unique identifier for the evaluation
+        user_id:
+          type: string
+          description: ID of the user being evaluated
+        evaluation_type:
+          type: string
+          enum: ["initial", "progress", "comprehensive", "skill_specific"]
+          description: Type of evaluation being performed
+        skills_assessed:
+          type: object
+          properties:
+            listening:
+              type: integer
+              minimum: 0
+              maximum: 100
+              description: Listening skill score
+            speaking:
+              type: integer
+              minimum: 0
+              maximum: 100
+              description: Speaking skill score
+            reading:
+              type: integer
+              minimum: 0
+              maximum: 100
+              description: Reading skill score
+            writing:
+              type: integer
+              minimum: 0
+              maximum: 100
+              description: Writing skill score
+        current_level:
+          type: string
+          enum: ["beginner", "elementary", "pre_intermediate", "intermediate", "upper_intermediate", "advanced", "proficient"]
+          description: Current estimated English level
+        recommended_level:
+          type: string
+          enum: ["beginner", "elementary", "pre_intermediate", "intermediate", "upper_intermediate", "advanced", "proficient"]
+          description: Recommended level based on evaluation
+        strengths:
+          type: array
+          items:
+            type: string
+          description: Identified strengths
+        weaknesses:
+          type: array
+          items:
+            type: string
+          description: Identified weaknesses
+        study_recommendations:
+          type: array
+          items:
+            type: string
+          description: Recommendations for improvement
+        timestamp:
+          type: string
+          format: date-time
+          description: Time when the evaluation was performed

@@ -1,0 +1,92 @@
+asyncapi: '3.0.0'
+info:
+  title: Practice Events
+  version: '1.0.0'
+  description: |
+    Practice-related events for English learning assistant.
+    These events handle various practice activities and completion notifications.
+
+channels:
+  practice/completed:
+    address: practice.completed
+    messages:
+      practice.completed:
+        $ref: '#/components/messages/PracticeCompleted'
+    description: Channel for practice completion notifications
+
+operations:
+  completePractice:
+    action: send
+    channel:
+      $ref: '#/channels/practice~1completed'
+    summary: Mark practice as completed
+    description: |
+      Emit an event to notify that a practice activity has been completed.
+    x-agent-tool:
+      enabled: true
+      name: complete_practice
+      description: "Mark a practice activity as completed"
+
+components:
+  messages:
+    PracticeCompleted:
+      name: practice.completed
+      title: Practice Completed
+      summary: Practice completion notification
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/PracticeCompletedPayload'
+
+  schemas:
+    PracticeCompletedPayload:
+      type: object
+      description: Payload for practice completion notifications
+      required:
+        - practice_id
+        - user_id
+        - practice_type
+        - completion_time
+      properties:
+        practice_id:
+          type: string
+          description: Unique identifier for the practice activity
+        user_id:
+          type: string
+          description: ID of the user who completed the practice
+        practice_type:
+          type: string
+          enum: ["vocabulary", "grammar", "listening", "speaking", "pronunciation", "reading", "writing", "conversation"]
+          description: Type of practice activity completed
+        completion_time:
+          type: number
+          description: Time taken to complete the practice (in seconds)
+        score:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Score achieved in the practice
+        accuracy:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Accuracy percentage in the practice
+        attempts:
+          type: integer
+          description: Number of attempts made to complete the practice
+        errors:
+          type: array
+          items:
+            type: string
+          description: List of errors made during the practice
+        improvements:
+          type: array
+          items:
+            type: string
+          description: Areas of improvement noted
+        next_practice_suggestion:
+          type: string
+          description: Suggested next practice activity
+        timestamp:
+          type: string
+          format: date-time
+          description: Time when the practice was completed

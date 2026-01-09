@@ -1,0 +1,200 @@
+asyncapi: '3.0.0'
+info:
+  title: Common Events
+  version: '1.0.0'
+  description: |
+    Common events for English learning assistant.
+    These events handle general communication and messaging.
+
+channels:
+  message/received:
+    address: message.received
+    messages:
+      message.received:
+        $ref: '#/components/messages/MessageReceived'
+    description: Channel for received messages
+
+  task/complete:
+    address: task.complete
+    messages:
+      task.complete:
+        $ref: '#/components/messages/TaskComplete'
+    description: Channel for task completion notifications
+
+  writing/submitted:
+    address: writing.submitted
+    messages:
+      writing.submitted:
+        $ref: '#/components/messages/WritingSubmitted'
+    description: Channel for writing submission notifications
+
+operations:
+  receiveMessage:
+    action: send
+    channel:
+      $ref: '#/channels/message~1received'
+    summary: Receive a message
+    description: |
+      Emit an event when a message is received.
+    x-agent-tool:
+      enabled: true
+      name: receive_message
+      description: "Handle a received message"
+
+  completeTask:
+    action: send
+    channel:
+      $ref: '#/channels/task~1complete'
+    summary: Complete a task
+    description: |
+      Emit an event to notify that a task has been completed.
+    x-agent-tool:
+      enabled: true
+      name: complete_task
+      description: "Notify that a task has been completed"
+
+  submitWritingCommon:
+    action: send
+    channel:
+      $ref: '#/channels/writing~1submitted'
+    summary: Submit writing for review
+    description: |
+      Emit an event when writing is submitted for review.
+    x-agent-tool:
+      enabled: true
+      name: submit_writing_common
+      description: "Submit writing for review (common event)"
+
+components:
+  messages:
+    MessageReceived:
+      name: message.received
+      title: Message Received
+      summary: Notification of received message
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/MessageReceivedPayload'
+
+    TaskComplete:
+      name: task.complete
+      title: Task Complete
+      summary: Task completion notification
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/TaskCompletePayload'
+
+    WritingSubmitted:
+      name: writing.submitted
+      title: Writing Submitted
+      summary: Writing submission notification
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/WritingSubmittedPayload'
+
+  schemas:
+    MessageReceivedPayload:
+      type: object
+      description: Payload for message received events
+      required:
+        - message_id
+        - sender_id
+        - content
+        - timestamp
+      properties:
+        message_id:
+          type: string
+          description: Unique identifier for the message
+        sender_id:
+          type: string
+          description: ID of the message sender
+        receiver_id:
+          type: string
+          description: ID of the message receiver (optional)
+        content:
+          type: string
+          description: Content of the message
+        message_type:
+          type: string
+          enum: ["text", "audio", "image", "video", "document"]
+          description: Type of the message
+        source:
+          type: string
+          description: Source of the message (e.g., user input, system, external API)
+        timestamp:
+          type: string
+          format: date-time
+          description: Time when the message was received
+
+    TaskCompletePayload:
+      type: object
+      description: Payload for task completion events
+      required:
+        - task_id
+        - completed_by
+        - status
+      properties:
+        task_id:
+          type: string
+          description: Unique identifier for the task
+        completed_by:
+          type: string
+          description: ID of the entity that completed the task
+        status:
+          type: string
+          enum: ["success", "failed", "partial", "skipped"]
+          description: Status of task completion
+        result:
+          type: string
+          description: Result or output of the completed task
+        duration:
+          type: number
+          description: Duration of task completion in seconds
+        notes:
+          type: string
+          description: Additional notes about task completion
+        timestamp:
+          type: string
+          format: date-time
+          description: Time when the task was completed
+
+    WritingSubmittedPayload:
+      type: object
+      description: Payload for writing submission events
+      required:
+        - submission_id
+        - user_id
+        - content
+        - timestamp
+      properties:
+        submission_id:
+          type: string
+          description: Unique identifier for the writing submission
+        user_id:
+          type: string
+          description: ID of the user submitting the writing
+        content:
+          type: string
+          description: The actual writing content submitted
+        level:
+          type: string
+          enum: ["beginner", "elementary", "pre_intermediate", "intermediate", "upper_intermediate", "advanced", "proficient"]
+          description: English level of the writing
+        word_count:
+          type: integer
+          description: Number of words in the submission
+        topic:
+          type: string
+          description: Topic of the writing
+        submission_type:
+          type: string
+          enum: ["essay", "summary", "response", "creative", "formal", "informal"]
+          description: Type of writing submitted
+        attachments:
+          type: array
+          items:
+            type: string
+          description: List of attachment file paths
+        timestamp:
+          type: string
+          format: date-time
+          description: Time when the writing was submitted

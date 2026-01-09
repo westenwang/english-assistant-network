@@ -1,0 +1,174 @@
+asyncapi: '3.0.0'
+info:
+  title: Level Events
+  version: '1.0.0'
+  description: |
+    Level-related events for English learning assistant.
+    These events handle level selection, updates, and progress tracking.
+
+channels:
+  level/select:
+    address: level.select
+    messages:
+      level.select:
+        $ref: '#/components/messages/LevelSelect'
+    description: Channel for selecting user's English level
+
+  level/update:
+    address: level.update
+    messages:
+      level.update:
+        $ref: '#/components/messages/LevelUpdate'
+    description: Channel for level updates
+
+  level/progress:
+    address: level.progress
+    messages:
+      level.progress:
+        $ref: '#/components/messages/LevelProgress'
+    description: Channel for tracking user progress in a level
+
+operations:
+  selectLevel:
+    action: send
+    channel:
+      $ref: '#/channels/level~1select'
+    summary: Select a level for the user
+    description: |
+      Emit an event to select an English level for the user.
+      This is typically used at the beginning of the learning journey.
+    x-agent-tool:
+      enabled: true
+      name: select_level
+      description: "Select an English level for the user"
+
+  updateLevel:
+    action: send
+    channel:
+      $ref: '#/channels/level~1update'
+    summary: Update user's level
+    description: |
+      Emit an event to update the user's English level.
+    x-agent-tool:
+      enabled: true
+      name: update_level
+      description: "Update the user's English level"
+
+  trackProgress:
+    action: send
+    channel:
+      $ref: '#/channels/level~1progress'
+    summary: Track progress in a level
+    description: |
+      Emit an event to track user's progress in their current level.
+    x-agent-tool:
+      enabled: true
+      name: track_progress
+      description: "Track the user's progress in their current level"
+
+components:
+  messages:
+    LevelSelect:
+      name: level.select
+      title: Level Selection
+      summary: Select an English level for the user
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/LevelSelectPayload'
+
+    LevelUpdate:
+      name: level.update
+      title: Level Update
+      summary: Level update notification
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/LevelUpdatePayload'
+
+    LevelProgress:
+      name: level.progress
+      title: Level Progress
+      summary: Track user progress in a level
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/LevelProgressPayload'
+
+  schemas:
+    LevelSelectPayload:
+      type: object
+      description: Payload for level selection
+      required:
+        - user_id
+        - selected_level
+      properties:
+        user_id:
+          type: string
+          description: Unique identifier for the user
+        selected_level:
+          type: string
+          description: English level selected by the user
+          enum: ["beginner", "elementary", "pre_intermediate", "intermediate", "upper_intermediate", "advanced", "proficient"]
+        assessment_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Score from level assessment (if applicable)
+        reason:
+          type: string
+          description: Reason for level selection (optional)
+
+    LevelUpdatePayload:
+      type: object
+      description: Payload for level updates
+      required:
+        - user_id
+        - new_level
+      properties:
+        user_id:
+          type: string
+          description: ID of the user whose level is being updated
+        new_level:
+          type: string
+          enum: ["beginner", "elementary", "pre_intermediate", "intermediate", "upper_intermediate", "advanced", "proficient"]
+          description: New English level for the user
+        previous_level:
+          type: string
+          enum: ["beginner", "elementary", "pre_intermediate", "intermediate", "upper_intermediate", "advanced", "proficient"]
+          description: Previous English level of the user
+        reason:
+          type: string
+          description: Reason for level change
+        timestamp:
+          type: string
+          format: date-time
+          description: Time when the level was updated
+
+    LevelProgressPayload:
+      type: object
+      description: Payload for tracking level progress
+      required:
+        - user_id
+        - current_level
+        - progress_percentage
+      properties:
+        user_id:
+          type: string
+          description: ID of the user whose progress is being tracked
+        current_level:
+          type: string
+          enum: ["beginner", "elementary", "pre_intermediate", "intermediate", "upper_intermediate", "advanced", "proficient"]
+          description: Current English level of the user
+        progress_percentage:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Progress percentage in the current level (0-100)
+        activities_completed:
+          type: integer
+          description: Number of activities completed in the current level
+        time_spent:
+          type: integer
+          description: Time spent in minutes on the current level
+        last_activity_date:
+          type: string
+          format: date-time
+          description: Date of the last learning activity

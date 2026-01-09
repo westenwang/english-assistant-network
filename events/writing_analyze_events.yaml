@@ -1,0 +1,112 @@
+asyncapi: '3.0.0'
+info:
+  title: Writing Analysis Events
+  version: '1.0.0'
+  description: |
+    Writing analysis-related events for English learning assistant.
+    These events handle writing analysis and evaluation.
+
+channels:
+  writing/analyzed:
+    address: writing.analyzed
+    messages:
+      writing.analyzed:
+        $ref: '#/components/messages/WritingAnalyzed'
+    description: Channel for writing analysis results
+
+operations:
+  analyzeWriting:
+    action: send
+    channel:
+      $ref: '#/channels/writing~1analyzed'
+    summary: Analyze a writing submission
+    description: |
+      Emit an event to analyze a writing submission and provide evaluation.
+    x-agent-tool:
+      enabled: true
+      name: analyze_writing
+      description: "Analyze a writing submission and provide evaluation"
+
+components:
+  messages:
+    WritingAnalyzed:
+      name: writing.analyzed
+      title: Writing Analyzed
+      summary: Writing analysis results
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/WritingAnalyzedPayload'
+
+  schemas:
+    WritingAnalyzedPayload:
+      type: object
+      description: Payload for writing analysis results
+      required:
+        - submission_id
+        - analyzer_id
+        - analysis_result
+      properties:
+        submission_id:
+          type: string
+          description: ID of the writing submission being analyzed
+        analyzer_id:
+          type: string
+          description: ID of the analyzer (AI or system component)
+        analysis_result:
+          type: string
+          description: Detailed analysis of the writing submission
+        grammar_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Grammar accuracy score
+        vocabulary_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Vocabulary usage score
+        structure_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Structure and organization score
+        content_relevance_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Content relevance to topic score
+        overall_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Overall writing score
+        strengths:
+          type: array
+          items:
+            type: string
+          description: Strengths identified in the writing
+        weaknesses:
+          type: array
+          items:
+            type: string
+          description: Weaknesses identified in the writing
+        improvement_suggestions:
+          type: array
+          items:
+            type: string
+          description: Suggestions for improvement
+        error_types:
+          type: array
+          items:
+            type: string
+          description: Types of errors detected in the writing
+        word_count:
+          type: integer
+          description: Total word count of the writing
+        reading_level:
+          type: string
+          description: Estimated reading level of the writing
+        timestamp:
+          type: string
+          format: date-time
+          description: Time when the analysis was completed
