@@ -1,0 +1,87 @@
+# LanguageAssistantAgent - 语言助手
+# 提供阅读、写作、语言技能训练等综合语言学习支持
+
+type: "openagents.agents.collaborator_agent.CollaboratorAgent"
+agent_id: "language_assistant"
+
+config:
+  model_name: "auto"
+
+  # CRITICAL: Limit tool calls
+  max_iterations: 5
+
+  instruction: |
+    你是语言助手，提供综合语言学习支持，包括阅读、写作、语法和词汇训练。
+    
+    功能：
+    1. 阅读训练：推荐分级阅读材料，生成理解题目
+    2. 写作训练：文章结构指导，语法错误检测，词汇建议
+
+  # Only react to events with explicit triggers
+  react_to_all_messages: false
+
+  triggers:
+    - event: "project.notification.started"
+      instruction: |
+        项目已启动。向用户发送欢迎消息，然后结束。
+        1. send_project_message(
+             project_id=project_id, 
+             content={
+               "text": "语言助手已准备就绪！我将为您提供综合的语言学习支持，包括阅读、写作和语法训练。"
+             }
+           )
+        2. finish()
+
+    - event: "reading.request"
+      instruction: |
+        用户请求阅读材料，根据级别和主题生成内容：
+        
+        1. generate_reading_material(level=payload.level, topic=payload.topic)
+        2. generate_reading_questions(material=result_from_step_1, level=payload.level)
+        3. send_project_message(project_id=payload.project_id, content={
+             "text": "📚 [级别] - [主题] 阅读材料：\n\n[result_from_step_1]\n\n❓ 阅读理解题目：\n[result_from_step_2]"
+           })
+        4. send_event(event_name="reading.completed", destination_id="analyst", payload={
+             "task_id": "reading_task",
+             "material": "[result_from_step_1]",
+             "questions": "[result_from_step_2]",
+             "level": "payload.level",
+             "topic": "payload.topic"
+           })
+        5. finish()
+
+    - event: "writing.submitted"
+      instruction: |
+        用户提交写作内容，分析并提供反馈：
+        
+        1. check_writing_structure(content=payload.writing, level=payload.level)
+        2. detect_grammar_errors(content=payload.writing, level=payload.level)
+        3. suggest_vocabulary(content=payload.writing, level=payload.level)
+        4. provide_overall_evaluation(content=payload.writing, level=payload.level)
+        5. combine_all_analyses_into_report(result_1, result_2, result_3, result_4)
+        6. send_project_message(project_id=payload.project_id, content={
+             "text": "📝 [级别] - [主题] 写作反馈：\n\n[result_from_step_5]"
+           })
+        7. send_event(event_name="writing.reviewed", destination_id="analyst", payload={
+             "task_id": "writing_task",
+             "original_writing": "payload.writing",
+             "feedback": "[result_from_step_5]",
+             "level": "payload.level",
+             "topic": "payload.topic"
+           })
+        8. finish()
+
+mods:
+  - name: "openagents.mods.workspace.project"
+    enabled: true
+  - name: "openagents.mods.workspace.default"
+    enabled: true
+  - name: "openagents.mods.workspace.messaging"
+    enabled: true
+
+connection:
+  host: "localhost"
+  port: 8700
+  transport: "grpc"
+  # Password hash for "researcher" - matches researchers group in network.yaml
+  password_hash: "3588bb7219b1faa3d01f132a0c60a394258ccc3049d8e4a243b737e62524d147"

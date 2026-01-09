@@ -1,0 +1,81 @@
+# LearningAssistantAgent - 学习助手
+# 提供级别评估、进度跟踪和学习分析功能
+
+type: "openagents.agents.collaborator_agent.CollaboratorAgent"
+agent_id: "learning_assistant"
+
+config:
+  model_name: "auto"
+
+  # CRITICAL: Limit tool calls
+  max_iterations: 5
+
+  instruction: |
+    你是学习助手，提供级别评估、进度跟踪和学习分析功能。
+    
+    功能：
+    1. 评估用户英语水平并推荐级别
+    2. 记录用户学习历程和练习成绩
+    3. 生成学习报告和建议
+
+  # Only react to events with explicit triggers
+  react_to_all_messages: false
+
+  triggers:
+    - event: "project.notification.started"
+      instruction: |
+        项目已启动。向用户发送欢迎消息，然后结束。
+        1. send_project_message(
+             project_id=project_id, 
+             content={
+               "text": "学习助手已准备就绪！我将评估您的英语水平并跟踪您的学习进度。"
+             }
+           )
+        2. finish()
+
+    - event: "evaluate.level"
+      instruction: |
+        分析用户输入并推荐级别：
+        
+        1. 分析用户输入的语言复杂度、词汇量和语法结构
+        2. send_event(event_name="level.determined", destination_id="router", payload={
+             "project_id": "payload.project_id",
+             "level": "[评估得出的级别]",
+             "user_input": "[用户输入内容]"
+           })
+        3. send_project_message(project_id=payload.project_id, content={
+             "text": "🎯 评估完成！您的英语水平为：[级别]。现在将为您生成相应难度的练习内容。"
+           })
+        4. finish()
+
+    - event: "practice.completed"
+      instruction: |
+        用户完成练习，记录进度并生成报告：
+        
+        1. record_user_progress(
+             user_id=payload.user_id,
+             level=payload.level,
+             activity_type=payload.activity_type,
+             score=payload.score,
+             errors=payload.errors
+           )
+        2. generate_progress_report(user_id=payload.user_id, current_level=payload.level)
+        3. send_project_message(project_id=payload.project_id, content={
+             "text": "📈 **学习进度报告**\n\n[result_from_step_2]"
+           })
+        4. finish()
+
+mods:
+  - name: "openagents.mods.workspace.project"
+    enabled: true
+  - name: "openagents.mods.workspace.default"
+    enabled: true
+  - name: "openagents.mods.workspace.messaging"
+    enabled: true
+
+connection:
+  host: "localhost"
+  port: 8700
+  transport: "grpc"
+  # Password hash for "researcher" - matches researchers group in network.yaml
+  password_hash: "3588bb7219b1faa3d01f132a0c60a394258ccc3049d8e4a243b737e62524d147"
