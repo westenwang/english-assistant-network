@@ -51,11 +51,17 @@ network:
         - all
       password_hash: 240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9
     coordinators:
-      description: Coordinator agents that manage task delegation
+      description: Router agents that coordinate english learning tasks
       password_hash: 4e03e07b3f7639c23f4f20f1e4666f077e6dbd3b067a1ce73e445bc880b0871f
-    researchers:
-      description: Research agents that perform specialized tasks
-      password_hash: 3588bb7219b1faa3d01f132a0c60a394258ccc3049d8e4a243b737e62524d147
+      metadata:
+        permissions:
+        - create_projects
+        - delegate_tasks
+        - communicate_with_users
+        agents:
+        - router_simple
+        - language_assistant
+        - learning_assistant
   mods:
   - name: openagents.mods.workspace.default
     enabled: true
@@ -96,14 +102,14 @@ network:
           context: '简化英语练习工作流
 
             该任务仅使用最少的代理来完成任务：
-            - Router: 主协调器
+            - RouterSimple: 主协调器
             - LanguageAssistant: 提供阅读和写作支持
             - LearningAssistant: 提供级别评估和进度跟踪
             
             工作流程：
-            1. Router接收请求
-            2. 如需要级别评估，Router协调LearningAssistant
-            3. Router协调LanguageAssistant处理阅读或写作任务
+            1. RouterSimple接收请求
+            2. 如需要级别评估，RouterSimple协调LearningAssistant
+            3. RouterSimple协调LanguageAssistant处理阅读或写作任务
             4. LanguageAssistant直接返回结果给用户'
 
   created_by_version: 0.8.5

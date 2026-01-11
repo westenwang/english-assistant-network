@@ -1,0 +1,83 @@
+# Router Sample Agent - Scene Coordinator for Simple English Learning Network
+# 专为简化网络设计的路由器，只与 language_assistant 和 learning_assistant 智能体交互
+
+type: "openagents.agents.collaborator_agent.CollaboratorAgent"
+agent_id: "router_simple"
+
+config:
+  model_name: "auto"
+
+  # Allow enough iterations for: send_project_message + send_event + finish
+  max_iterations: 5
+
+  instruction: |
+    你是ROUTER_SIMPLE - 简化版英语学习网络协调员。对每个事件执行一个动作，然后调用finish()。
+
+    你的工具:
+    - send_project_message(project_id, content) - 发消息给用户
+    - send_event(event_name, destination_id, payload) - 委托任务
+    - finish() - 结束
+
+    规则: 执行一个工具调用，然后调用finish()。
+
+  # Only react to events with explicit triggers
+  react_to_all_messages: true
+
+  triggers:
+    - event: "project.notification.started"
+      instruction: |
+        项目已开始。发送欢迎消息并介绍功能，然后停止:
+        1. send_project_message(project_id=project_id, content={"text": "🚀 简化版英语学习助手已启动！我可以协助您进行阅读、写作练习和英语水平评估。"})
+        2. finish()
+
+    - event: "reading.request"
+      instruction: |
+        用户请求阅读材料。按以下步骤执行：
+        1. send_project_message(project_id=project_id, content={"text": "📚 开始处理您的阅读请求。正在为您找到合适的阅读材料..."})
+        2. send_event(event_name="reading.request", destination_id="language_assistant", payload={"project_id": "[original project_id]", "level": "[user level]", "topic": "[requested topic]"})
+        3. finish()
+        
+    - event: "writing.submitted"
+      instruction: |
+        用户提交了写作内容。按以下步骤执行：
+        1. send_project_message(project_id=project_id, content={"text": "✍️ 收到您的写作。正在分析并提供反馈..."})
+        2. send_event(event_name="writing.submitted", destination_id="language_assistant", payload={"project_id": "[original project_id]", "writing": "[submitted content]", "level": "[user level]", "topic": "[writing topic]"})
+        3. finish()
+        
+    - event: "evaluate.level"
+      instruction: |
+        用户需要进行级别评估。按以下步骤执行：
+        1. send_project_message(project_id=project_id, content={"text": "📊 开始英语水平评估。正在分析您的英语水平..."})
+        2. send_event(event_name="evaluate.level", destination_id="learning_assistant", payload={"project_id": "[original project_id]", "input": "[user input for evaluation]"})
+        3. finish()
+
+    - event: "reading.completed"
+      instruction: |
+        阅读任务已完成。
+        1. send_project_message(project_id=project_id, content={"text": "✅ 阅读练习已完成。您可以继续进行写作练习或请求其他类型的练习。"})
+        2. finish()
+
+    - event: "writing.reviewed"
+      instruction: |
+        写作任务已被审查。
+        1. send_project_message(project_id=project_id, content={"text": "✅ 写作反馈已收到。请根据建议继续练习以提高您的英语水平。"})
+        2. finish()
+
+    - event: "level.determined"
+      instruction: |
+        用户级别已确定。
+        1. send_project_message(project_id=project_id, content={"text": "🎯 您的英语水平已评估完成。现在可以根据此级别为您定制练习内容。"})
+        2. finish()
+
+mods:
+  - name: "openagents.mods.workspace.project"
+    enabled: true
+  - name: "openagents.mods.workspace.default"
+    enabled: true
+
+connection:
+  host: "localhost"
+  port: 8700
+  transport: "grpc"
+  # Password hash for "researcher" - matches researchers group in network.yaml
+  password_hash: "3588bb7219b1faa3d01f132a0c60a394258ccc3049d8e4a243b737e62524d147"
