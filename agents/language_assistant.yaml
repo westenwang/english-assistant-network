@@ -18,7 +18,7 @@ config:
     2. 写作训练：文章结构指导，语法错误检测，词汇建议
 
   # Only react to events with explicit triggers
-  react_to_all_messages: false
+  react_to_all_messages: true
 
   triggers:
     - event: "project.notification.started"

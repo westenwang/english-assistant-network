@@ -19,7 +19,7 @@ config:
     3. 生成学习报告和建议
 
   # Only react to events with explicit triggers
-  react_to_all_messages: false
+  react_to_all_messages: true
 
   triggers:
     - event: "project.notification.started"
