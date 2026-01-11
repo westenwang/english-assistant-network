@@ -220,6 +220,20 @@ openagents agent start agents/progress_tracker.yaml
 
 > **注意:** LLM驱动的代理需要OpenAI API密钥。
 
+### 4. 替代方案：简化网络
+
+为了减少令牌消耗，请使用简化网络配置:
+
+```bash
+# 启动简化网络
+openagents network start network_simple.yaml
+
+# 为核心功能启动最小代理集
+openagents agent start agents/router.yaml
+openagents agent start agents/language_assistant.yaml
+openagents agent start agents/learning_assistant.yaml
+```
+
 ## 网络配置
 
 系统提供两种网络配置:
