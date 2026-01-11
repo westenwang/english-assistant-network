@@ -13,8 +13,10 @@ The network uses an event-driven architecture to coordinate multiple agents, eac
 - [Architecture](#architecture)
 - [Agent Roles](#agent-roles)
 - [Quick Start](#quick-start)
+- [Network Configuration](#network-configuration)
 - [Configuration](#configuration)
 - [Event System](#event-system)
+- [Usage Examples](#usage-examples)
 - [Tools](#tools)
 - [Contributing](#contributing)
 
@@ -35,7 +37,7 @@ The network uses an event-driven architecture to coordinate multiple agents, eac
 - **Writing Training**: Article structure guidance, grammar error detection, vocabulary enrichment suggestions
 
 ### 3. Event-Driven Architecture
-- **Custom Events**: Defined in the [events](file:///d:/Project/english-assistant-agent/events) directory using AsyncAPI 3.0.0 standard
+- **Custom Events**: Defined in the [events](./events) directory using AsyncAPI 3.0.0 standard
 - **Agent Communication**: Agents communicate through well-defined events to coordinate tasks
 - **Extensible Design**: New agents and events can be added without disrupting existing functionality
 
@@ -218,10 +220,38 @@ openagents agent start agents/progress_tracker.yaml
 
 > **Note:** LLM-powered agents require an OpenAI API key.
 
-### 4. Alternative: Simplified Network
+## Network Configuration
 
-For reduced token consumption, use the simplified network configuration:
+The system provides two network configurations:
 
+### 1. Full Network (network.yaml)
+
+For comprehensive English learning with all features:
+
+**Required Agents:**
+- [router.yaml](./agents/router.yaml) - Main coordinator agent
+- [language_assistant.yaml](./agents/language_assistant.yaml) - Reading and writing support
+- [learning_assistant.yaml](./agents/learning_assistant.yaml) - Level assessment and progress tracking
+- [web_searcher.yaml](./agents/web_searcher.yaml) - Resource search capabilities
+- [analyst.yaml](./agents/analyst.yaml) - Analysis and emotional support
+- [progress_tracker.yaml](./agents/progress_tracker.yaml) - Progress tracking
+- [speech_coach.yaml](./agents/speech_coach.yaml) - Pronunciation analysis (if audio support needed)
+
+**Optional Agents:**
+- [reading_assistant.yaml](./agents/reading_assistant.yaml) - Dedicated reading support
+- [writing_assistant.yaml](./agents/writing_assistant.yaml) - Dedicated writing support
+- [level_selector.yaml](./agents/level_selector.yaml) - Level selection
+
+### 2. Simplified Network (network_simple.yaml)
+
+For reduced token consumption and faster response:
+
+**Required Agents:**
+- [router.yaml](./agents/router.yaml) - Main coordinator agent
+- [language_assistant.yaml](./agents/language_assistant.yaml) - Reading and writing support
+- [learning_assistant.yaml](./agents/learning_assistant.yaml) - Level assessment and progress tracking
+
+**To start the simplified network:**
 ```bash
 # Start the simplified network
 openagents network start network_simple.yaml
@@ -278,7 +308,45 @@ The system uses a comprehensive event-driven architecture to coordinate agents. 
 - **Speech Events**: Handling audio and text input (`audio.received`, `text.received`)
 - **Practice Events**: Tracking practice completion (`practice.completed`)
 
-For a complete list of events and their definitions, see the [events](file:///d:/Project/english-assistant-agent/events) directory and the [custom events summary](file:///d:/Project/english-assistant-agent/docs/custom_events_summary.md) documentation.
+For a complete list of events and their definitions, see the [events](./events) directory and the [custom_events_summary.md](./docs/custom_events_summary.md) documentation.
+
+## Usage Examples
+
+This multi-agent system operates through an event-driven architecture. To interact with the system, you need to trigger appropriate events rather than sending direct chat messages. Here are some examples:
+
+### 1. Request Reading Material
+**Event Trigger**: Send a message that will trigger the `reading.request` event
+- **Input**: "请给我一篇中级难度的阅读文章"
+- **Flow**: Router → Language Assistant → Analyst
+- **Output**: You'll receive a reading passage with comprehension questions tailored to your level
+
+### 2. Submit Writing for Feedback
+**Event Trigger**: Send a message that will trigger the `writing.submitted` event
+- **Input**: "我想练习写作" followed by your writing piece
+- **Flow**: Router → Language Assistant → Analyst
+- **Output**: Detailed feedback on structure, grammar, vocabulary, and overall quality
+
+### 3. Request Level Assessment
+**Event Trigger**: Send a message that will trigger the `evaluate.level` event
+- **Input**: "我想测试我的英语水平"
+- **Flow**: Router → Learning Assistant
+- **Output**: Assessment of your current English level with recommendations for suitable learning materials
+
+### 4. Practice Speaking (if audio support is available)
+**Event Trigger**: Audio input that will trigger the `audio.received` event
+- **Input**: Speak into microphone
+- **Flow**: Router → Speech Coach → Analyst
+- **Output**: Pronunciation feedback and improvement suggestions
+
+### Important Notes:
+
+1. **Event-Based Communication**: Agents respond to specific events, not casual conversation. Use the examples above to trigger the desired functionality.
+
+2. **System Initialization**: After launching agents, wait for the `project.notification.started` event. Each agent typically sends a welcome message with its capabilities when the project starts.
+
+3. **Response Delays**: Some tasks (like searching for resources or detailed analysis) may take a few seconds to complete.
+
+4. **Multi-Agent Collaboration**: Complex tasks involve multiple agents working together, so responses may come in stages as different agents contribute to the final output.
 
 ## Tools
 
@@ -297,7 +365,7 @@ The agents include specialized tools:
 
 To contribute to this project:
 
-1. Add new agents to the [agents](file:///d:/Project/english-assistant-agent/agents) directory
-2. Define new events in the [events](file:///d:/Project/english-assistant-agent/events) directory
-3. Add tools in the [tools](file:///d:/Project/english-assistant-agent/tools) directory
-4. Update documentation in the [docs](file:///d:/Project/english-assistant-agent/docs) directory
+1. Add new agents to the [agents](./agents) directory
+2. Define new events in the [events](./events) directory
+3. Add tools in the [tools](./tools) directory
+4. Update documentation in the [docs](./docs) directory
