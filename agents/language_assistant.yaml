@@ -17,8 +17,8 @@ config:
     1. 阅读训练：推荐分级阅读材料，生成理解题目
     2. 写作训练：文章结构指导，语法错误检测，词汇建议
 
-  # Only react to events with explicit triggers
-  react_to_all_messages: true
+  # Only react to events with explicit triggers (avoid message loops)
+  react_to_all_messages: false
 
   triggers:
     - event: "project.notification.started"
@@ -83,5 +83,5 @@ connection:
   host: "localhost"
   port: 8700
   transport: "grpc"
-  # Password hash for "researcher" - matches researchers group in network.yaml
-  password_hash: "3588bb7219b1faa3d01f132a0c60a394258ccc3049d8e4a243b737e62524d147"
+  # Password hash for "coordinator" - matches coordinators group in network_simple.yaml
+  password_hash: "4e03e07b3f7639c23f4f20f1e4666f077e6dbd3b067a1ce73e445bc880b0871f"
